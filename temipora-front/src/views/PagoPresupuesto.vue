@@ -314,6 +314,7 @@ onMounted(cargar)
         <button
           v-else
           type="button"
+          data-testid="pagar-presupuesto"
           :disabled="enviando"
           class="inline-flex min-h-11 items-center justify-center rounded-full bg-coral px-6 text-sm font-semibold text-white transition hover:bg-rojizo disabled:cursor-not-allowed disabled:bg-coral/40"
           @click="pagar"
@@ -359,6 +360,7 @@ onMounted(cargar)
         <button
           v-if="pago && pago.proveedor === 'SIMULADO'"
           type="button"
+          data-testid="confirmar-pago-simulado"
           :disabled="confirmando"
           class="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-coral px-6 text-sm font-semibold text-white transition hover:bg-rojizo disabled:opacity-50"
           @click="confirmar"

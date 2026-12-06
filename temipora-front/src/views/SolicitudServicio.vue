@@ -660,6 +660,7 @@ onBeforeUnmount(() => {
           <input
             v-model="items[indiceItem].nombre"
             type="text"
+            data-testid="nombre-dibujo"
             maxlength="100"
             placeholder="Ej: Retrato de mi personaje"
             class="pl-4 pr-4 block w-full rounded-lg border-0 py-2.5 text-base text-cafe shadow-sm ring-1 ring-inset ring-rosa focus:ring-2 focus:ring-inset focus:ring-coral focus:outline-none"
@@ -839,6 +840,7 @@ onBeforeUnmount(() => {
             </button>
             <button
               type="button"
+              data-testid="enviar-solicitud"
               class="rounded-md bg-coral px-5 py-2.5 text-sm text-white hover:bg-rojizo transition shadow-sm disabled:opacity-60"
               :disabled="enviando || !planValido"
               @click="enviar"
@@ -906,6 +908,7 @@ onBeforeUnmount(() => {
         <button
           v-if="paso < 5"
           type="button"
+          data-testid="continuar-solicitud"
           class="rounded-md bg-coral px-5 py-2.5 text-sm text-white hover:bg-rojizo transition shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
           :disabled="paso === 1 && (!terminosValidos || !aceptaTerminos)"
           @click="continuar"

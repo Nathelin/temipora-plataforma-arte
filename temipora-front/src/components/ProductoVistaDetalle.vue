@@ -698,6 +698,7 @@ watch(
               <template v-else>
                 <button
                   type="button"
+                  data-testid="comprar-variante"
                   class="flex w-full items-center justify-center gap-2 rounded-lg bg-coral px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-rojizo"
                   @click="comprarVariante(varianteUnica)"
                 >
