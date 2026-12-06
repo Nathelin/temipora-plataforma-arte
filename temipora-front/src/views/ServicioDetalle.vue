@@ -995,6 +995,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', manejarTecla))
                   <button
                     v-else
                     type="button"
+                    data-testid="solicitar-servicio"
                     class="min-h-14 flex-1 rounded-full bg-coral px-5 text-base font-bold text-white shadow-[0_8px_20px_var(--sombra-acento)] transition hover:bg-rojizo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral/60 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                     :disabled="!puedeSolicitar"
                     @click="irASolicitar"

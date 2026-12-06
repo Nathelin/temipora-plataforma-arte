@@ -514,6 +514,7 @@ onMounted(cargar)
 
             <button
               type="button"
+              data-testid="pagar-grupo"
               class="mt-5 flex w-full items-center justify-center rounded-lg bg-coral px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-rojizo disabled:cursor-not-allowed disabled:opacity-50"
               :disabled="!puedePagarActivo || procesandoPago"
               @click="continuar"

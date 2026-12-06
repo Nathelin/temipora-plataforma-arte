@@ -450,6 +450,7 @@ function irAPerfil() {
                   Apariencia
                 </button>
                 <button
+                  data-testid="cerrar-sesion"
                   class="mt-1 flex w-full items-center gap-2 rounded-xl border-t border-rosa/30 px-3.5 py-2.5 text-left text-sm text-rojizo transition hover:bg-rosa/20 disabled:cursor-wait disabled:opacity-60"
                   role="menuitem"
                   :disabled="saliendo"

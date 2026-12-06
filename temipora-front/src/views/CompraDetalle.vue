@@ -686,6 +686,7 @@ onBeforeUnmount(() => {
             </p>
             <button
               type="button"
+              data-testid="pagar-grupo"
               class="rounded-lg bg-coral px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rojizo disabled:opacity-50"
               :disabled="pagando === grupo.idCompraGrupo"
               @click="pagar(grupo)"
@@ -814,6 +815,7 @@ onBeforeUnmount(() => {
         <div class="mt-4 flex flex-wrap gap-2">
           <button
             type="button"
+            data-testid="confirmar-pago-simulado"
             class="rounded-lg bg-coral px-4 py-2 text-sm font-semibold text-white transition hover:bg-rojizo"
             @click="confirmarSimulado"
           >

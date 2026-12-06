@@ -27,7 +27,7 @@ jobs:
     env:
       BD_USUARIO: temipora
       BD_CONTRASENIA: temipora
-      JWT_KEY: ci-test-secret-key-with-at-least-32-characters
+      JWT_KEY: ZTJlLXNlY3JldC1rZXktd2l0aC1hdC1sZWFzdC0zMi1jaGFycw==
       JWT_TIME: 3600000
       AWS_ACCESS: test
       AWS_KEY: test
