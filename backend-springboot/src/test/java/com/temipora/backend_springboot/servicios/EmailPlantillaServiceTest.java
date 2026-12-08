@@ -128,4 +128,24 @@ class EmailPlantillaServiceTest {
         assertThat(html)
             .contains("No pudimos procesar la baja");
     }
+
+    @Test
+    void recuperacionContrasenia_armaElEnlaceDeUnSoloUso() {
+        String html = service.recuperacionContrasenia(
+            "Ana & Cía", "token-seguro", 45);
+
+        assertThat(html)
+            .contains("Ana &amp; Cía")
+            .contains("http://localhost:5173/restablecer-contrasenia?token=token-seguro")
+            .contains("45");
+    }
+
+    @Test
+    void contraseniaActualizada_avisaDelCambio() {
+        String html = service.contraseniaActualizada("Ana & Cía");
+
+        assertThat(html)
+            .contains("Tu contraseña se actualizó")
+            .contains("Ana &amp; Cía");
+    }
 }

@@ -4,6 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
@@ -86,6 +89,47 @@ class DetallesUsuarioServiceTest {
         assertThatThrownBy(() -> detallesUsuarioService.loadUserByUsername("fantasma"))
                 .isInstanceOf(UsernameNotFoundException.class)
                 .hasMessage("No se encontró al usuario.");
+    }
+
+    @Test
+    void sesionVigente_sinCambioDeContrasenia_aceptaElToken() {
+        when(usuarioRepository.findByNombreUsuarioIgnoreCase("cosmiq"))
+            .thenReturn(Optional.of(usuarioConRol("cosmiq", ERol.CLIENTE)));
+
+        assertThat(detallesUsuarioService.sesionVigente(
+            "cosmiq", Instant.now())).isTrue();
+    }
+
+    @Test
+    void sesionVigente_tokenEmitidoAntesDelCambio_seRechaza() {
+        Usuario usuario = usuarioConRol("cosmiq", ERol.CLIENTE);
+        usuario.setContraseniaActualizadaEn(
+            LocalDateTime.of(2026, 1, 1, 12, 0, 0));
+        when(usuarioRepository.findByNombreUsuarioIgnoreCase("cosmiq"))
+            .thenReturn(Optional.of(usuario));
+
+        Instant emitido = LocalDateTime.of(2026, 1, 1, 11, 59, 59)
+            .atZone(ZoneId.systemDefault())
+            .toInstant();
+
+        assertThat(detallesUsuarioService.sesionVigente("cosmiq", emitido))
+            .isFalse();
+    }
+
+    @Test
+    void sesionVigente_tokenEmitidoDespuesDelCambio_seAcepta() {
+        Usuario usuario = usuarioConRol("cosmiq", ERol.CLIENTE);
+        usuario.setContraseniaActualizadaEn(
+            LocalDateTime.of(2026, 1, 1, 12, 0, 0));
+        when(usuarioRepository.findByNombreUsuarioIgnoreCase("cosmiq"))
+            .thenReturn(Optional.of(usuario));
+
+        Instant emitido = LocalDateTime.of(2026, 1, 1, 12, 0, 1)
+            .atZone(ZoneId.systemDefault())
+            .toInstant();
+
+        assertThat(detallesUsuarioService.sesionVigente("cosmiq", emitido))
+            .isTrue();
     }
 
     private Usuario usuarioConRol(String nombreUsuario, ERol rol) {

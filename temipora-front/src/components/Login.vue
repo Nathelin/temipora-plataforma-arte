@@ -290,7 +290,7 @@ onBeforeUnmount(() => {
             </button>
           </div>
           <p class="mt-auto text-right text-sm text-cafe/70 pt-1">
-            <router-link to="/registrarse" class="text-rojizo hover:text-coral underline">
+            <router-link to="/recuperar-contrasenia" class="text-rojizo hover:text-coral underline">
               Olvidé mi contraseña.
             </router-link>
           </p>

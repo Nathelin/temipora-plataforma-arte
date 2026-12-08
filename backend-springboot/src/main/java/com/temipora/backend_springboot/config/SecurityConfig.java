@@ -81,6 +81,8 @@ public class SecurityConfig {
                     "/api/auth/acceso",
                     "/api/auth/acceso/**",
                     "/api/auth/reactivar-cuenta",
+                    "/api/auth/recuperar-contrasenia",
+                    "/api/auth/recuperar-contrasenia/**",
                     "/api/configuracion-baja-cuenta",
                     "/api/contacto",
                     "/api/upload",

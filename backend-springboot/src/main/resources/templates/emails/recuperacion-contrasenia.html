@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light only">
+  <meta name="supported-color-schemes" content="light only">
+  <title>Temipora</title>
+  <style>
+    @media only screen and (max-width: 600px) {
+      .contenedor { padding: 12px 8px !important; }
+      .contenido { padding: 24px 20px !important; }
+      .pie { padding: 18px 20px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background:#f6ece6;font-family:Arial,Helvetica,sans-serif;color:#4a1d2e;">
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#f6ece6;" th:text="${preheader}">Recibimos un pedido para restablecer tu contraseña.</div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f6ece6;">
+    <tr>
+      <td class="contenedor" align="center" style="padding:32px 12px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:#ffffff;border:1px solid #f3d3cd;border-radius:24px;overflow:hidden;">
+          <tr>
+            <td class="contenido" style="padding:36px 32px 28px;">
+              <div style="font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#c2185b;">Recuperación de contraseña</div>
+              <h1 style="margin:10px 0 14px;font-size:26px;line-height:1.2;color:#4a1d2e;">Restablecé tu contraseña</h1>
+              <p style="margin:0 0 18px;font-size:15px;line-height:1.65;color:#6e3b4d;">
+                Hola, <span th:text="${nombre}">Ana</span>. Recibimos un pedido para restablecer la contraseña de tu cuenta de Temipora.
+              </p>
+              <p style="margin:0 0 24px;font-size:15px;line-height:1.65;color:#6e3b4d;">
+                Hacé clic en el botón para elegir una nueva contraseña. El enlace vence en
+                <strong th:text="${minutos}">45</strong> minutos y solo se puede usar una vez.
+              </p>
+
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" style="padding:4px 0 24px;">
+                    <a th:href="${url}" href="#" style="display:inline-block;background:#d95c6a;color:#ffffff;text-decoration:none;font-size:16px;font-weight:700;padding:14px 28px;border-radius:12px;">
+                      Elegir nueva contraseña
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin:0 0 12px;font-size:13px;line-height:1.6;color:#8a5a6a;">
+                Si el botón no funciona, copiá y pegá este enlace en tu navegador:
+              </p>
+              <p style="margin:0 0 24px;font-size:13px;line-height:1.5;word-break:break-all;">
+                <a th:href="${url}" th:text="${url}" href="#" style="color:#b83e57;">http://localhost:5173/restablecer-contrasenia?token=...</a>
+              </p>
+
+              <div style="border-top:1px solid #f3d3cd;padding-top:18px;">
+                <p style="margin:0;font-size:13px;line-height:1.6;color:#8a5a6a;">
+                  Si no pediste este cambio, podés ignorar este correo: tu contraseña actual sigue funcionando.
+                  Si tenés dudas, escribinos a
+                  <a th:href="'mailto:' + ${contacto}" th:text="${contacto}" href="mailto:temiporasupport@gmail.com" style="color:#b83e57;">temiporasupport@gmail.com</a>.
+                </p>
+              </div>
+            </td>
+          </tr>
+        </table>
+
+        <p class="pie" style="max-width:560px;margin:18px auto 0;padding:0 20px;font-size:12px;line-height:1.6;color:#9a6b7a;text-align:center;">
+          Temipora · Este es un correo automático, no respondas a este mensaje.
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

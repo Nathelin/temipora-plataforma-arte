@@ -33,6 +33,8 @@ const AuditoriaAdmin = () => import('../components/AuditoriaAdmin.vue')
 const ReseniasReportadasAdmin = () => import('../components/ReseniasReportadasAdmin.vue')
 const HistorialReportesAdmin = () => import('../components/HistorialReportesAdmin.vue')
 const Registro = () => import('../components/Registro.vue')
+const RecuperarContrasenia = () => import('../components/RecuperarContrasenia.vue')
+const RestablecerContrasenia = () => import('../components/RestablecerContrasenia.vue')
 const TOS = () => import('../components/TOS.vue')
 const AdminLayout = () => import('../layouts/AdminLayout.vue')
 const ConfiguracionLayout = () => import('../layouts/ConfiguracionLayout.vue')
@@ -608,6 +610,8 @@ const routes = [
   },
   { path: '/login', name: 'login', component: Login, meta: { title: 'Iniciar sesión' } },
   { path: '/registrarse', name: 'registrarse', component: Registro, meta: { title: 'Regístrate' } },
+  { path: '/recuperar-contrasenia', name: 'recuperar-contrasenia', component: RecuperarContrasenia, meta: { title: 'Recuperar contraseña' } },
+  { path: '/restablecer-contrasenia', name: 'restablecer-contrasenia', component: RestablecerContrasenia, meta: { title: 'Nueva contraseña' } },
   { path: '/terminos', name: 'terminos', component: TOS, meta: { title: 'Términos de uso y servicio' }},
 ]
 
@@ -692,7 +696,9 @@ router.beforeEach((to, from, next) => {
   }
 
   if (localStorage.getItem('restringido') === '1'
-      && to.name !== 'cuenta-restringida') {
+      && to.name !== 'cuenta-restringida'
+      && to.name !== 'recuperar-contrasenia'
+      && to.name !== 'restablecer-contrasenia') {
     next({ name: 'cuenta-restringida' })
     return
   }

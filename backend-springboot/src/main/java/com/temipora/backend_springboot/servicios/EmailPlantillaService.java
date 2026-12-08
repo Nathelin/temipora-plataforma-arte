@@ -23,6 +23,10 @@ public class EmailPlantillaService {
 
     public static final String ASUNTO_REACTIVACION =
         "Ofertas para retomar tus compras en Temipora";
+    public static final String ASUNTO_RECUPERACION_CONTRASENIA =
+        "Restablecé tu contraseña en Temipora";
+    public static final String ASUNTO_CONTRASENIA_ACTUALIZADA =
+        "Tu contraseña de Temipora se actualizó";
 
     private static final String PLANTILLA_REACTIVACION = "emails/reactivacion";
     private static final String PLANTILLA_CIERRE = "emails/cierre";
@@ -30,6 +34,10 @@ public class EmailPlantillaService {
     private static final String PLANTILLA_BAJA_CONFIRMADA = "emails/baja-confirmada";
     private static final String PLANTILLA_BAJA_INVALIDA = "emails/baja-invalida";
     private static final String PLANTILLA_SANCION = "emails/sancion";
+    private static final String PLANTILLA_RECUPERACION_CONTRASENIA =
+        "emails/recuperacion-contrasenia";
+    private static final String PLANTILLA_CONTRASENIA_ACTUALIZADA =
+        "emails/contrasenia-actualizada";
     private static final String PREHEADER_REACTIVACION =
         "Tenés ofertas con descuento esperándote en Temipora.";
     private static final String PREHEADER_CIERRE =
@@ -276,6 +284,30 @@ public class EmailPlantillaService {
 
     public String bajaInvalida() {
         return templateEngine.process(PLANTILLA_BAJA_INVALIDA, contexto());
+    }
+
+    public String recuperacionContrasenia(
+            String nombre, String token, int minutosVigencia) {
+        Context contexto = contexto();
+        contexto.setVariable("nombre", nombre);
+        contexto.setVariable("preheader",
+            "Recibimos un pedido para restablecer tu contraseña.");
+        contexto.setVariable("url",
+            baseFront() + "/restablecer-contrasenia?token=" + url(token));
+        contexto.setVariable("minutos", minutosVigencia);
+        contexto.setVariable("contacto", contactoEmail);
+        return templateEngine.process(
+            PLANTILLA_RECUPERACION_CONTRASENIA, contexto);
+    }
+
+    public String contraseniaActualizada(String nombre) {
+        Context contexto = contexto();
+        contexto.setVariable("nombre", nombre);
+        contexto.setVariable("preheader",
+            "Tu contraseña de Temipora se actualizó correctamente.");
+        contexto.setVariable("contacto", contactoEmail);
+        return templateEngine.process(
+            PLANTILLA_CONTRASENIA_ACTUALIZADA, contexto);
     }
 
     private Context contexto() {

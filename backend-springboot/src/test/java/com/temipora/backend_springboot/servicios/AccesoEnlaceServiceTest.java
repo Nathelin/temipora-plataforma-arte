@@ -3,7 +3,9 @@ package com.temipora.backend_springboot.servicios;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -107,6 +109,24 @@ class AccesoEnlaceServiceTest {
         assertThatThrownBy(() -> service.consumir(TOKEN))
             .isInstanceOf(AccesoEnlaceInvalidoException.class)
             .hasMessageContaining("no está activa");
+    }
+
+    @Test
+    void consumir_tokenDeRecuperacionDeContrasenia_noEmiteSesion() {
+        TokenAcceso token = token(usuario(true), LocalDateTime.now().plusHours(1));
+        token.setProposito(PropositoToken.RECUPERACION_CONTRASENIA);
+        when(tokenRepository.findByTokenHashForUpdate(
+            TokenAccesoUtil.hash(TOKEN))).thenReturn(Optional.of(token));
+
+        assertThatThrownBy(() -> service.consumir(TOKEN))
+            .isInstanceOf(AccesoEnlaceInvalidoException.class)
+            .hasMessageContaining("no sirve para iniciar sesión");
+
+        verify(auditoria).registrarAccesoEnlace(
+            "cliente", "RECUPERACION_CONTRASENIA", false,
+            "Token de recuperación de contraseña");
+        verify(jwtUtils, never()).generarTokenAcceso(
+            anyString(), anyString());
     }
 
     @Test

@@ -100,6 +100,7 @@ public final class AccionesAdmin {
     public static final String PEDIDO_IMPAGO_CURAR = "PEDIDO_IMPAGO_CURAR";
     public static final String USUARIO_CAMBIAR_CORREO = "USUARIO_CAMBIAR_CORREO";
     public static final String USUARIO_CAMBIAR_CONTRASENIA = "USUARIO_CAMBIAR_CONTRASENIA";
+    public static final String USUARIO_RECUPERAR_CONTRASENIA = "USUARIO_RECUPERAR_CONTRASENIA";
     public static final String USUARIO_CAMBIAR_TELEFONO = "USUARIO_CAMBIAR_TELEFONO";
     public static final String USUARIO_QUITAR_TELEFONO = "USUARIO_QUITAR_TELEFONO";
     public static final String USUARIO_BAJA_VOLUNTARIA = "USUARIO_BAJA_VOLUNTARIA";

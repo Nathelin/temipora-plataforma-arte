@@ -1,6 +1,9 @@
 package com.temipora.backend_springboot.config;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
@@ -110,6 +113,27 @@ public class DetallesUsuarioService implements UserDetailsService, AccesoUsuario
                 .stream()
                 .findFirst())
             .map(SancionCuenta::getAlcance);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean sesionVigente(String nombreUsuario, Instant emitidoEn) {
+        if (emitidoEn == null) {
+            return true;
+        }
+        return usuarioRepository.findByNombreUsuarioIgnoreCase(nombreUsuario)
+            .map(usuario -> {
+                LocalDateTime actualizada = usuario.getContraseniaActualizadaEn();
+                if (actualizada == null) {
+                    return true;
+                }
+                Instant limite = actualizada
+                    .truncatedTo(ChronoUnit.SECONDS)
+                    .atZone(ZoneId.systemDefault())
+                    .toInstant();
+                return !emitidoEn.isBefore(limite);
+            })
+            .orElse(true);
     }
 
     private UserDetails construirDetalles(Usuario usuario) {

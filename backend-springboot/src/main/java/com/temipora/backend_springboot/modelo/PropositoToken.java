@@ -4,5 +4,6 @@ public enum PropositoToken {
     OFERTA,
     CIERRE,
     RECORDATORIO,
-    SANCION
+    SANCION,
+    RECUPERACION_CONTRASENIA
 }
