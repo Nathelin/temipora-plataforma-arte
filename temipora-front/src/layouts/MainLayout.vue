@@ -248,7 +248,7 @@ function irAPerfil() {
             class="group inline-flex items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral/60 focus-visible:ring-offset-4 focus-visible:ring-offset-crema"
             :aria-label="estaLogueado ? 'Temipora, ir a explorar' : 'Temipora, ir al inicio'"
           >
-            <BrandLogo solo-nombre />
+            <BrandLogo />
           </router-link>
 
           <nav class="hidden items-center gap-6 lg:flex" aria-label="Navegación principal">
