@@ -195,18 +195,31 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="min-h-screen w-full flex flex-col items-stretch justify-center gap-5 px-4 py-4 sm:gap-8 sm:px-8 sm:py-6 lg:flex-row lg:justify-between lg:gap-12 lg:pr-10 bg-cover bg-center"
-    :style="{ backgroundImage: `url(${fondo})` }"
+    class="relative isolate min-h-screen w-full flex flex-col items-stretch justify-center gap-5 px-4 py-4 sm:gap-8 sm:px-8 sm:py-6 lg:flex-row lg:justify-between lg:gap-12 lg:pr-10"
   >
-    <div class="flex w-full items-center justify-center lg:flex-1 lg:min-w-0">
-      <img
-        :src="logoFinal"
-        alt="Temipora"
-        class="w-full max-w-sm object-contain lg:max-w-2xl"
-      />
+    <div class="auth-background-viewport" aria-hidden="true">
+      <div class="auth-background-static" :style="{ backgroundImage: `url(${fondo})` }"></div>
+      <div class="auth-background-track">
+        <img v-for="tile in 3" :key="tile" :src="fondo" alt="" class="auth-background-tile" />
+      </div>
     </div>
 
-    <div class="w-full max-w-md rounded-3xl bg-superficie px-5 py-7 shadow-xl flex flex-col justify-start sm:px-8 sm:py-10 lg:w-[28rem]">
+    <div class="relative z-10 flex w-full items-center justify-center lg:flex-1 lg:min-w-0">
+      <router-link
+        to="/"
+        aria-label="Ir a la página de inicio"
+        class="inline-flex rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral/60"
+      >
+        <img
+          :src="logoFinal"
+          alt=""
+          aria-hidden="true"
+          class="auth-logo-hover w-full max-w-sm object-contain lg:max-w-2xl"
+        />
+      </router-link>
+    </div>
+
+    <div class="relative z-10 w-full max-w-md rounded-3xl bg-superficie px-5 py-7 shadow-xl flex flex-col justify-start sm:px-8 sm:py-10 lg:w-[28rem]">
       <router-link
         to="/"
         class="self-start inline-flex items-center rounded-lg px-3 py-2 text-sm text-cafe/70 transition hover:bg-rosa/30 hover:text-rojizo focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
@@ -276,6 +289,11 @@ onBeforeUnmount(() => {
               {{ verContrasenia ? 'Ocultar' : 'Ver' }}
             </button>
           </div>
+          <p class="mt-auto text-right text-sm text-cafe/70 pt-1">
+            <router-link to="/registrarse" class="text-rojizo hover:text-coral underline">
+              Olvidé mi contraseña.
+            </router-link>
+          </p>
         </div>
 
         <div

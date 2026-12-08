@@ -274,18 +274,31 @@ const pasosRouter = [
 
 <template>
   <div
-    class="min-h-screen w-full flex flex-col items-stretch justify-center gap-8 px-4 py-4 sm:px-8 sm:py-6 lg:flex-row lg:justify-between lg:gap-12 lg:pr-10 bg-cover bg-center"
-    :style="{ backgroundImage: `url(${fondo})` }"
+    class="relative isolate min-h-screen w-full flex flex-col items-stretch justify-center gap-8 px-4 py-4 sm:px-8 sm:py-6 lg:flex-row lg:justify-between lg:gap-12 lg:pr-10"
   >
-    <div class="flex w-full items-center justify-center lg:flex-1 lg:min-w-0">
-      <img
-        :src="logoFinal"
-        alt="Temipora"
-        class="w-full max-w-sm object-contain lg:max-w-2xl"
-      />
+    <div class="auth-background-viewport" aria-hidden="true">
+      <div class="auth-background-static" :style="{ backgroundImage: `url(${fondo})` }"></div>
+      <div class="auth-background-track">
+        <img v-for="tile in 3" :key="tile" :src="fondo" alt="" class="auth-background-tile" />
+      </div>
     </div>
 
-    <div class="w-full max-w-md rounded-3xl bg-superficie px-8 py-10 shadow-xl flex flex-col justify-start lg:w-[28rem]">
+    <div class="relative z-10 flex w-full items-center justify-center lg:flex-1 lg:min-w-0">
+      <router-link
+        to="/"
+        aria-label="Ir a la página de inicio"
+        class="inline-flex rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral/60"
+      >
+        <img
+          :src="logoFinal"
+          alt=""
+          aria-hidden="true"
+          class="auth-logo-hover w-full max-w-sm object-contain lg:max-w-2xl"
+        />
+      </router-link>
+    </div>
+
+    <div class="relative z-10 w-full max-w-md rounded-3xl bg-superficie px-8 py-10 shadow-xl flex flex-col justify-start lg:w-[28rem]">
       <button
         type="button"
         class="self-start flex items-center gap-1 text-sm text-cafe/60 hover:text-rojizo transition mb-2"
