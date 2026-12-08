@@ -175,7 +175,7 @@ const monedaSeleccionada = computed(
 )
 
 const tituloPagina = computed(() => (esEdicion.value ? 'Editar servicio' : 'Crear servicio'))
-const subtituloPagina = computed(() => 'Completá los datos de tu servicio paso a paso.')
+const subtituloPagina = computed(() => 'Completá los datos de tu servicio.')
 
 const tipoSeleccionado = computed(() => tipos.value.find((t) => String(t.idTipoServicio) === form.value.idTipoServicio) || null)
 const nombreTipo = computed(() => tipoSeleccionado.value?.nombre || '')

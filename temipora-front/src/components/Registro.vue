@@ -5,6 +5,7 @@ import api from '../servicios/api'
 import { acceptImagenes, validarImagen, procesarImagen, LIMITES_IMAGEN } from '../servicios/archivos'
 import { useAvisoActualizacion } from '../composables/useAvisoActualizacion'
 import fondo from '../assets/fondos/prueba.webp'
+import logoFinal from '../assets/fondos/logoFinal.webp'
 
 const router = useRouter()
 const {
@@ -273,10 +274,18 @@ const pasosRouter = [
 
 <template>
   <div
-    class="min-h-screen w-full flex items-stretch justify-end px-4 py-4 sm:px-8 sm:py-6 sm:pr-10 bg-cover bg-center"
+    class="min-h-screen w-full flex flex-col items-stretch justify-center gap-8 px-4 py-4 sm:px-8 sm:py-6 lg:flex-row lg:justify-between lg:gap-12 lg:pr-10 bg-cover bg-center"
     :style="{ backgroundImage: `url(${fondo})` }"
   >
-    <div class="w-full max-w-md rounded-3xl bg-superficie px-8 py-10 shadow-xl flex flex-col justify-start">
+    <div class="flex w-full items-center justify-center lg:flex-1 lg:min-w-0">
+      <img
+        :src="logoFinal"
+        alt="Temipora"
+        class="w-full max-w-sm object-contain lg:max-w-2xl"
+      />
+    </div>
+
+    <div class="w-full max-w-md rounded-3xl bg-superficie px-8 py-10 shadow-xl flex flex-col justify-start lg:w-[28rem]">
       <button
         type="button"
         class="self-start flex items-center gap-1 text-sm text-cafe/60 hover:text-rojizo transition mb-2"

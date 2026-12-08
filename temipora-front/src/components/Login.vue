@@ -6,7 +6,8 @@ import { useSesion } from '../composables/useSesion'
 import { obtenerContacto } from '../servicios/contacto'
 import { formatearFecha, formatearFechaHora } from '../servicios/fechas'
 import fondo from '../assets/fondos/prueba.webp'
-import welcomeLogo from '../assets/welcome logo.png'
+import logoFinal from '../assets/fondos/logoFinal.webp'
+import welcomeLogo from '../assets/fondos/logoAlt2.webp'
 
 const router = useRouter()
 const route = useRoute()
@@ -194,12 +195,27 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="min-h-screen w-full flex items-stretch justify-end px-4 py-4 sm:px-8 sm:py-6 sm:pr-10 bg-cover bg-center"
+    class="min-h-screen w-full flex flex-col items-stretch justify-center gap-5 px-4 py-4 sm:gap-8 sm:px-8 sm:py-6 lg:flex-row lg:justify-between lg:gap-12 lg:pr-10 bg-cover bg-center"
     :style="{ backgroundImage: `url(${fondo})` }"
   >
-    <div class="w-full max-w-md rounded-3xl bg-superficie px-8 py-10 shadow-xl flex flex-col justify-start">
-      <div class="sm:mx-auto sm:w-full sm:max-w-sm flex flex-col items-center mt-12">
-        <img :src="welcomeLogo" alt="Bienvenido a Temipora" class="w-20 h-20 object-contain mb-4" />
+    <div class="flex w-full items-center justify-center lg:flex-1 lg:min-w-0">
+      <img
+        :src="logoFinal"
+        alt="Temipora"
+        class="w-full max-w-sm object-contain lg:max-w-2xl"
+      />
+    </div>
+
+    <div class="w-full max-w-md rounded-3xl bg-superficie px-5 py-7 shadow-xl flex flex-col justify-start sm:px-8 sm:py-10 lg:w-[28rem]">
+      <router-link
+        to="/"
+        class="self-start inline-flex items-center rounded-lg px-3 py-2 text-sm text-cafe/70 transition hover:bg-rosa/30 hover:text-rojizo focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
+      >
+        ← Volver
+      </router-link>
+
+      <div class="sm:mx-auto sm:w-full sm:max-w-sm flex flex-col items-center mt-4 sm:mt-8">
+        <img :src="welcomeLogo" alt="Bienvenido a Temipora" class="hidden sm:block w-20 h-20 object-contain mb-4" />
         <h2 class="text-center text-2xl font-normal leading-9 tracking-tight text-granate">
           Inicia sesión
         </h2>
@@ -220,12 +236,12 @@ onBeforeUnmount(() => {
         </p>
       </div>
 
-      <form class="space-y-2 sm:pt-5" @submit.prevent="iniciarSesion">
+      <form class="space-y-4 sm:space-y-2 sm:pt-5" @submit.prevent="iniciarSesion">
         <div>
           <label for="nombreUsuario" class="block text-sm font-normal leading-6 text-cafe">
             Nombre de usuario
           </label>
-          <div class="mt-3">
+          <div class="mt-2 sm:mt-3">
             <input
               id="nombreUsuario"
               v-model="nombreUsuario"
@@ -242,7 +258,7 @@ onBeforeUnmount(() => {
           <label for="contrasenia" class="block text-sm font-normal leading-6 text-cafe">
             Contraseña
           </label>
-          <div class="mt-3 relative">
+          <div class="mt-2 sm:mt-3 relative">
             <input
               id="contrasenia"
               v-model="contrasenia"
