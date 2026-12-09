@@ -42,6 +42,7 @@ const ArtistLayout = () => import('../layouts/ArtistLayout.vue')
 const ClientLayout = () => import('../layouts/ClientLayout.vue')
 const Inicio = () => import('../views/Inicio.vue')
 const SobreNosotros = () => import('../views/SobreNosotros.vue')
+const Contacto = () => import('../views/Contacto.vue')
 const Explorar = () => import('../views/Explorar.vue')
 const AdminResumen = () => import('../views/AdminResumen.vue')
 const AdminInformeVentas = () => import('../views/AdminInformeVentas.vue')
@@ -382,7 +383,12 @@ const routes = [
         component: SobreNosotros,
         meta: { title: 'Sobre Temiporã' },
       },
-      { path: 'contacto', redirect: '/about#contacto' },
+      {
+        path: 'contacto',
+        name: 'contacto',
+        component: Contacto,
+        meta: { title: 'Contacto' },
+      },
     ],
   },
   {
