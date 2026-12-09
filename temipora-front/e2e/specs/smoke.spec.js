@@ -4,7 +4,7 @@ test.describe('Smoke', () => {
   test('la landing pública carga', async ({ page }) => {
     await page.goto('/')
 
-    await expect(page).toHaveTitle(/temipora/i)
+    await expect(page).toHaveTitle(/temiporã/i)
     await expect(
       page.getByRole('heading', { name: /arte que se/i }),
     ).toBeVisible()
