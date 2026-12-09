@@ -29,8 +29,6 @@ Trabajo final de la carrera **Analista en Sistemas de Computación** de la **Uni
 - [Integraciones externas](#integraciones-externas)
 - [Decisiones de diseño](#decisiones-de-diseño)
 - [Tests y calidad](#tests-y-calidad)
-- [Documentación](#documentación)
-- [Alcance y limitaciones conocidas](#alcance-y-limitaciones-conocidas)
 
 ---
 
