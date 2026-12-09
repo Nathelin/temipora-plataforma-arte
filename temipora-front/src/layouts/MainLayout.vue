@@ -686,7 +686,7 @@ function irAPerfil() {
           <router-link to="/terminos" class="text-sm leading-6 hover:text-inverso-suave transition">
             Términos de Uso
           </router-link>
-          <router-link to="/contacto" class="text-sm leading-6 hover:text-inverso-suave transition">
+          <router-link :to="{ path: '/about', hash: '#contacto' }" class="text-sm leading-6 hover:text-inverso-suave transition">
             Contacto
           </router-link>
         </div>

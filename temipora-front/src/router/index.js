@@ -41,6 +41,7 @@ const ConfiguracionLayout = () => import('../layouts/ConfiguracionLayout.vue')
 const ArtistLayout = () => import('../layouts/ArtistLayout.vue')
 const ClientLayout = () => import('../layouts/ClientLayout.vue')
 const Inicio = () => import('../views/Inicio.vue')
+const SobreNosotros = () => import('../views/SobreNosotros.vue')
 const Explorar = () => import('../views/Explorar.vue')
 const AdminResumen = () => import('../views/AdminResumen.vue')
 const AdminInformeVentas = () => import('../views/AdminInformeVentas.vue')
@@ -375,8 +376,13 @@ const routes = [
           { path: 'cobros', redirect: { name: 'configuracion-pagos-y-cobros' } },
         ],
       },
-      { path: 'about', redirect: '/' },
-      { path: 'contacto', redirect: '/' },
+      {
+        path: 'about',
+        name: 'sobre-nosotros',
+        component: SobreNosotros,
+        meta: { title: 'Sobre Temiporã' },
+      },
+      { path: 'contacto', redirect: '/about#contacto' },
     ],
   },
   {
@@ -620,6 +626,26 @@ const router = createRouter({
   routes,
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition
+    if (to.hash) {
+      const id = decodeURIComponent(to.hash.slice(1))
+      return new Promise((resolve) => {
+        let intentos = 0
+        const buscar = () => {
+          const el = document.getElementById(id)
+          if (el) {
+            resolve({ el, top: 96 })
+            return
+          }
+          if (intentos >= 20) {
+            resolve({ top: 0 })
+            return
+          }
+          intentos += 1
+          setTimeout(buscar, 50)
+        }
+        buscar()
+      })
+    }
     if (to.path !== from.path) return { top: 0 }
     return false
   },
