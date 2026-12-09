@@ -148,13 +148,14 @@ La plataforma propone:
 | `@lucide/vue` | 1.67.x | Iconografía |
 | `libphonenumber-js` | 1.13.x | Validación de teléfonos en el cliente |
 | Fontsource | — | Tipografías Bricolage Grotesque y DM Sans |
+| `@playwright/test` | 1.65.x | Tests end-to-end de la SPA en Chromium |
 
 ### Infraestructura y desarrollo
 
 - **PostgreSQL** como base de datos.
 - **Mailpit** (opcional) como servidor SMTP local con interfaz web.
 - **GitHub Actions** para integración continua.
-- **Túneles HTTPS** (ngrok, Cloudflare Tunnel o VS Code Dev Tunnels) para probar webhooks de MercadoPago en local.
+- **Túneles HTTPS** (Cloudflare Tunnel, ngrok o VS Code Dev Tunnels) para demos públicas y para probar webhooks de MercadoPago en local.
 
 ---
 
@@ -201,7 +202,7 @@ temipora/
 │   ├── src/main/resources/
 │   │   ├── application.properties      # Configuración principal
 │   │   ├── application-local.properties# Overrides locales (ignorado por git)
-│   │   ├── db/migration/               # Migraciones Flyway (V0_1 … V115)
+│   │   ├── db/migration/               # Migraciones Flyway (V0_1 … V134)
 │   │   ├── templates/                  # Plantillas de correo
 │   │   └── static/
 │   ├── src/test/java/                  # Tests unitarios, de integración y de queries
@@ -225,11 +226,15 @@ temipora/
 │   │   ├── App.vue
 │   │   ├── main.js
 │   │   └── style.css
+│   ├── e2e/                            # Tests end-to-end (Playwright)
 │   ├── public/
 │   ├── index.html
 │   ├── vite.config.js                  # Proxy, alias y túneles permitidos
+│   ├── playwright.config.js            # WebServers y configuración de Playwright
 │   └── package.json
-├── .github/workflows/maven.yml         # CI: tests + cobertura
+├── .github/workflows/
+│   ├── maven.yml                       # CI: tests backend + cobertura
+│   └── e2e.yml                         # CI: suite Playwright
 └── README.md
 ```
 
@@ -240,12 +245,13 @@ temipora/
 | Herramienta | Versión | Observaciones |
 |---|---|---|
 | **JDK** | 21 | Necesario para compilar y ejecutar el backend. |
-| **Maven** | 3.9+ | Opcional: el repositorio incluye `mvnw` / `mvnw.cmd`. |
+| **Maven** | 3.9+ | Opcional para ejecutar el backend (el repositorio incluye `mvnw` / `mvnw.cmd`). La suite e2e sí requiere `mvn` en el `PATH`. |
 | **Node.js** | `^22.18.0 \|\| >=24.12.0` | Ver `engines` en `temipora-front/package.json`. |
 | **npm** | Incluido con Node | Instalación de dependencias del frontend. |
-| **PostgreSQL** | 16 o superior | Base de datos `temipora` en `localhost:5432` (configurable). |
+| **PostgreSQL** | 16 o superior | Base de datos `temipora` en `localhost:5432` (configurable). Para e2e, el usuario debe poder crear `temipora_e2e`. |
 | **Mailpit** | Opcional | SMTP local en `localhost:1025` y UI en `localhost:8025`. |
 | **Cuenta de MercadoPago** | Opcional | Solo para probar pagos reales/sandbox. Sin credenciales se usa el proveedor simulado. |
+| **Playwright / Chromium** | 1.65.x | Opcional, solo para `npm run e2e`. Se instala con `npx playwright install chromium`. |
 
 > No se requiere Docker para ejecutar el proyecto. Mailpit puede correrse con Docker si se prefiere.
 
@@ -407,10 +413,34 @@ Sin credenciales, el backend usa el proveedor **simulado**, suficiente para prob
 
 1. Definir las variables `MP_*` y `TEMIPORA_MP_*`.
 2. Configurar `pagos.proveedor=mercadopago` en `application-local.properties`.
-3. Exponer el backend o el frontend con un túnel HTTPS y configurar `MP_NOTIFICATION_URL` con la URL pública del webhook.
+3. Exponer el backend o el frontend con un túnel HTTPS (por ejemplo, Cloudflare Tunnel; ver la sección siguiente) y configurar `MP_NOTIFICATION_URL` con la URL pública del webhook.
 4. Para el OAuth de artistas, configurar la URL de retorno en la aplicación de MercadoPago.
 
 Los orígenes permitidos por CORS son `localhost:5173`, `*.ngrok-free.dev`, `*.ngrok-free.app`, `*.trycloudflare.com` y `*.devtunnels.ms`.
+
+### 6. Demo pública con Cloudflare Tunnel (opcional)
+
+Para mostrar la aplicación desde otra red sin desplegarla, se puede publicar el frontend con un túnel de Cloudflare. Requiere tener `cloudflared` instalado y el backend ya corriendo (paso 2). Como Vite hace proxy de `/api`, `/uploads` y `/ws` hacia el backend, alcanza con exponer el puerto `5173`:
+
+```bash
+# Terminal 1: compila y sirve el build estático en 5173 (sin HMR, más liviano para el túnel)
+cd temipora-front
+npm run demo
+
+# Terminal 2: túnel rápido de Cloudflare
+cloudflared tunnel --url http://localhost:5173
+```
+
+Cloudflare devuelve una URL del tipo `https://<nombre>.trycloudflare.com`. Ese dominio ya está permitido por el backend (CORS y WebSocket) y por `vite.config.js`, así que la aplicación funciona sin cambios. Si se usa un dominio propio o un túnel con nombre, hay que agregarlo a `allowedHosts` en `vite.config.js` y a los orígenes permitidos del backend.
+
+Para que los pagos y los enlaces de los correos apunten a la URL pública, definí las variables antes de arrancar el backend:
+
+```powershell
+$env:APP_FRONTEND_URL = "https://<nombre>.trycloudflare.com"
+$env:MP_NOTIFICATION_URL = "https://<nombre>.trycloudflare.com/api/pagos/mercadopago/webhook"
+```
+
+Sin credenciales de MercadoPago la demo funciona igual con el proveedor simulado. Los túneles rápidos cambian de URL en cada ejecución; para una URL estable conviene un túnel con nombre propio.
 
 ### Build de producción
 
@@ -475,6 +505,33 @@ La API se organiza por módulos. Todas las rutas usan el prefijo `/api`.
 | Administración | `/api/admin/**` | `ADMIN` |
 
 > La autorización fina se implementa con `@PreAuthorize` en los controladores. Los endpoints públicos están declarados explícitamente en `SecurityConfig`.
+
+---
+
+## Tests y calidad
+
+### Backend
+
+- Los tests unitarios, de integración y de queries viven en
+  `backend-springboot/src/test/java` y se ejecutan con
+  `.\mvnw.cmd verify` (o `mvn verify`).
+- JaCoCo exige un mínimo de **80 % de líneas** cubiertas.
+- El workflow `.github/workflows/maven.yml` los corre en cada push y pull
+  request.
+
+### End-to-end
+
+- La SPA se prueba de punta a punta con **Playwright** desde `temipora-front/e2e`:
+  landing y API, autenticación, permisos por rol, compra de un producto con pago
+  simulado y ciclo completo de un servicio a medida.
+- Requiere `mvn` en el `PATH`, un usuario de PostgreSQL que pueda crear bases y
+  el navegador Chromium (`npx playwright install chromium`).
+- `npm run e2e` recrea una base PostgreSQL dedicada (`temipora_e2e`), levanta
+  backend y frontend, y ejecuta la suite en serie con datos únicos por test.
+- Los comandos, las variables y la resolución de problemas están documentados en
+  [`temipora-front/e2e/README.md`](temipora-front/e2e/README.md).
+- El workflow `.github/workflows/e2e.yml` corre la suite en CI con PostgreSQL y
+  publica el reporte HTML como artefacto.
 
 ---
 
