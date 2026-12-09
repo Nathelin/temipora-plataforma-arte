@@ -1,4 +1,4 @@
-# Temipora
+# Temiporã
 
 Plataforma web para conectar artistas con clientes que buscan arte personalizado o piezas listas para comprar. Los artistas publican su portfolio, ofrecen servicios a medida y venden productos digitales; los clientes exploran el catálogo, solicitan presupuestos, pagan, siguen el avance de sus pedidos, reciben sus entregas y dejan reseñas.
 
@@ -34,7 +34,7 @@ Trabajo final de la carrera **Analista en Sistemas de Computación** de la **Uni
 
 ## De qué trata el proyecto
 
-Temipora nace para resolver un problema concreto: los artistas suelen vender arte personalizado por redes sociales, con acuerdos informales, sin seguimiento de pedidos y sin mecanismos claros de protección para ambas partes.
+Temiporã nace para resolver un problema concreto: los artistas suelen vender arte personalizado por redes sociales, con acuerdos informales, sin seguimiento de pedidos y sin mecanismos claros de protección para ambas partes.
 
 La plataforma propone:
 
