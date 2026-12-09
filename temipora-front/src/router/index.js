@@ -110,7 +110,7 @@ const routes = [
       { path: '', 
         name: 'inicio', 
         component: Inicio,
-        meta: { title: 'Temipora - inicio' }  },
+        meta: { title: 'Temiporã - inicio' }  },
       { path: 'explorar', name: 'explorar', component: Explorar,
         meta: { title: 'Explorar' }
       },
@@ -550,7 +550,7 @@ const routes = [
         path: 'ajustes/comisiones',
         name: 'comisiones-admin',
         component: ComisionAdmin,
-        meta: { title: 'Comisión Temipora' },
+        meta: { title: 'Comisión Temiporã' },
       },
       {
         path: 'campanas/promociones',
@@ -719,7 +719,7 @@ router.beforeEach((to, from, next) => {
   } else if (routeTitle) {
     document.title = routeTitle;
   } else {
-    document.title = 'Temipora';
+    document.title = 'Temiporã';
   }
 
   if (to.matched.some((r) => r.meta.requiresAuth) && !token && !tieneEnlace) {

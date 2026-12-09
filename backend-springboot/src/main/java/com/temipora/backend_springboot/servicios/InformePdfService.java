@@ -19,7 +19,7 @@ public class InformePdfService {
 
     private static final String TIPO = "Informe de ventas";
     private static final String PIE =
-        "Documento interno del artista · generado automáticamente por Temipora";
+        "Documento interno del artista · generado automáticamente por Temiporã";
 
     public byte[] generar(InformeVentasDTO informe, EmisorPdf emisor) {
         String desde = FormatoPdf.fecha(informe.periodo().desde());
@@ -69,7 +69,7 @@ public class InformePdfService {
             ? totales.netoPercibido() : BigDecimal.ZERO;
 
         documento.resumen(
-            new String[] { "Ingresó por ventas", "Comisión Temipora",
+            new String[] { "Ingresó por ventas", "Comisión Temiporã",
                 "Neto para vos", "Costo de MercadoPago", "Se te pagó" },
             new String[] { FormatoPdf.monto(bruto),
                 FormatoPdf.resta(comision),

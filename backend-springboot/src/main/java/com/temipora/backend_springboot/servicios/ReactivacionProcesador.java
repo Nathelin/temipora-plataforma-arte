@@ -195,7 +195,7 @@ public class ReactivacionProcesador {
             TIPO_NOTIFICACION,
             "Tenés ofertas para retomar",
             "Preparamos " + seleccionados.size() + " propuesta(s) con "
-                + porcentaje + "% de descuento para que vuelvas a Temipora.",
+                + porcentaje + "% de descuento para que vuelvas a Temiporã.",
             campana.getIdCampana(),
             TIPO_REFERENCIA);
 

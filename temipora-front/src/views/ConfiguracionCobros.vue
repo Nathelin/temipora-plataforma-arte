@@ -112,7 +112,7 @@ onMounted(() => {
         </p>
         <p class="mt-3 rounded-xl bg-rosa/20 px-4 py-3 text-sm font-medium text-granate">
           No necesitás conectar tu cuenta para comprar. El pago siempre pasa por
-          MercadoPago, tengas o no una cuenta conectada en Temipora.
+          MercadoPago, tengas o no una cuenta conectada en Temiporã.
         </p>
         <router-link
           to="/compras"
@@ -129,7 +129,7 @@ onMounted(() => {
         </h3>
         <p class="mt-3 text-sm leading-relaxed text-cafe/75">
           Conectá tu cuenta de MercadoPago para cobrar tus ventas y reventas.
-          Temipora descuenta su comisión y MercadoPago descuenta su arancel;
+          Temiporã descuenta su comisión y MercadoPago descuenta su arancel;
           el resto se acredita en tu cuenta.
         </p>
         <p v-if="!esArtista" class="mt-2 text-sm text-cafe/60">

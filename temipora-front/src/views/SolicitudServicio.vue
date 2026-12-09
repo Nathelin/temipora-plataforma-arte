@@ -454,7 +454,7 @@ onBeforeUnmount(() => {
           <template v-if="ofertaAplicable">
             <p class="font-bold">Descuento de reactivación del {{ descuentoOferta }}%</p>
             <p class="mt-1 text-cafe/75">
-              Lo financia Temipora. Se aplica sobre el presupuesto que envíe el artista.
+              Lo financia Temiporã. Se aplica sobre el presupuesto que envíe el artista.
             </p>
           </template>
           <template v-else>

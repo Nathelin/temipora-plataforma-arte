@@ -152,7 +152,7 @@ onMounted(async () => {
     <PageHeader
       eyebrow="Ofertas"
       titulo="Propuestas para retomar"
-      descripcion="Elegimos artistas que pueden interesarte y les aplicamos un descuento de reactivación para que vuelvas a crear. Lo financia Temipora y se aplica sobre el presupuesto final."
+      descripcion="Elegimos artistas que pueden interesarte y les aplicamos un descuento de reactivación para que vuelvas a crear. Lo financia Temiporã y se aplica sobre el presupuesto final."
     >
       <template #acciones>
         <router-link

@@ -26,7 +26,7 @@ public class ConstanciaService {
     private static final String TIPO = "Constancia del pedido";
     private static final String PIE =
         "Documento contractual del pedido · generado automáticamente por "
-            + "Temipora";
+            + "Temiporã";
 
     private final String urlFrontend;
 
@@ -92,7 +92,7 @@ public class ConstanciaService {
         } else {
             conceptos.add("Precio del pedido");
             valores.add(FormatoPdf.monto(pedido.getPrecioFinalMostrado()));
-            conceptos.add("Comisión Temipora ("
+            conceptos.add("Comisión Temiporã ("
                 + FormatoPdf.numero(pedido.getComisionPorcentaje()) + "%)");
             valores.add(FormatoPdf.monto(pedido.getComisionMontoMostrado()));
             conceptos.add("Tu neto");
@@ -110,7 +110,7 @@ public class ConstanciaService {
             if (pedido.getDescuentoMostrado() != null
                     && pedido.getDescuentoMostrado().signum() > 0) {
                 conceptos.add(
-                    "Descuento del cliente (lo financia Temipora)");
+                    "Descuento del cliente (lo financia Temiporã)");
                 valores.add(FormatoPdf.monto(pedido.getDescuentoMostrado()));
             }
         }

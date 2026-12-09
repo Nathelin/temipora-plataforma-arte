@@ -266,7 +266,7 @@ watch(() => props.id, cargar)
           <p class="mt-3 text-sm leading-relaxed text-cafe/70">
             El pago se acredita a
             <strong class="text-granate">@{{ reventa.nombreVendedor }}</strong>,
-            el revendedor de esta pieza. Temipora procesa el cobro a través de
+            el revendedor de esta pieza. Temiporã procesa el cobro a través de
             MercadoPago.
           </p>
           <p v-if="reventa.tipoEntrega" class="mt-2 text-sm leading-relaxed text-cafe/60">

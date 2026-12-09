@@ -308,7 +308,7 @@ El backend lee variables de entorno al arrancar. Las obligatorias son las de bas
 | `TEMIPORA_MAIL_STARTTLS` | `false` | Habilita STARTTLS. |
 | `TEMIPORA_MAIL_HABILITADO` | `true` | Permite desactivar el envío de correos. |
 | `TEMIPORA_MAIL_FROM` | `no-responder@temipora.local` | Remitente. |
-| `TEMIPORA_MAIL_FROM_NAME` | `Temipora` | Nombre del remitente. |
+| `TEMIPORA_MAIL_FROM_NAME` | `Temiporã` | Nombre del remitente. |
 
 ### MercadoPago
 

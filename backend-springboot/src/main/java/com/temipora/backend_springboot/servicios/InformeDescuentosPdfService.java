@@ -22,7 +22,7 @@ public class InformeDescuentosPdfService {
     private static final String TIPO = "Descuentos de promociones";
     private static final String PIE =
         "Documento interno de administración · generado automáticamente por "
-            + "Temipora";
+            + "Temiporã";
 
     public byte[] generar(InformeDescuentosDTO informe, EmisorPdf emisor) {
         String desde = FormatoPdf.fecha(informe.desde());

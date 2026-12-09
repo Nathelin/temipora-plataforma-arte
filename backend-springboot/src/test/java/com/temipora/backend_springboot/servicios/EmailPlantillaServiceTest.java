@@ -56,7 +56,7 @@ class EmailPlantillaServiceTest {
             .contains("http://localhost:8080/uploads/portada.png")
             .contains("http://localhost:5173/ofertas/token?oferta=7")
             .contains("http://localhost:8080/api/emails/baja/token-baja")
-            .contains("Tenés ofertas con descuento esperándote en Temipora.");
+            .contains("Tenés ofertas con descuento esperándote en Temiporã.");
     }
 
     @Test

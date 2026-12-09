@@ -228,7 +228,7 @@ onBeforeUnmount(() => {
       </router-link>
 
       <div class="sm:mx-auto sm:w-full sm:max-w-sm flex flex-col items-center mt-4 sm:mt-8">
-        <img :src="welcomeLogo" alt="Bienvenido a Temipora" class="hidden sm:block w-20 h-20 object-contain mb-4" />
+        <img :src="welcomeLogo" alt="Bienvenido a Temiporã" class="hidden sm:block w-20 h-20 object-contain mb-4" />
         <h2 class="text-center text-2xl font-normal leading-9 tracking-tight text-granate">
           Inicia sesión
         </h2>

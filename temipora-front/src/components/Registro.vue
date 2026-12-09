@@ -125,7 +125,7 @@ function validarPaso() {
     if (!fechaIso) {
       errs.push('La fecha de nacimiento debe tener el formato DD/MM/AAAA y ser válida.')
     } else if (!esMayorDeEdad(fechaIso)) {
-      errs.push('Tenés que ser mayor de 18 años para registrarte en Temipora.')
+      errs.push('Tenés que ser mayor de 18 años para registrarte en Temiporã.')
     }
   }
   if (paso.value === 3) {
@@ -433,7 +433,7 @@ const pasosRouter = [
 
       <!-- Paso 3 -->
       <div v-else-if="paso === 3" class="space-y-4 pt-10 sm:pt-14 ">
-        <p class="text-sm text-cafe/70 mb-4">¿Qué te gustaría hacer en Temipora?</p>
+        <p class="text-sm text-cafe/70 mb-4">¿Qué te gustaría hacer en Temiporã?</p>
 
         <label
           class="flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition"

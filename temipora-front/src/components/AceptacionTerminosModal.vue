@@ -71,7 +71,7 @@ onUnmounted(() => {
         </h2>
         <p class="mt-1 text-sm leading-relaxed text-cafe/65">
           {{ estado.titulo }} · versión {{ estado.version }}.
-          Para seguir usando Temipora, leelos y aceptalos.
+          Para seguir usando Temiporã, leelos y aceptalos.
         </p>
       </header>
 
@@ -88,7 +88,7 @@ onUnmounted(() => {
             type="checkbox"
             class="mt-0.5 h-4 w-4 rounded border-rosa text-coral focus:ring-coral"
           />
-          <span>Leí y acepto los términos y condiciones de Temipora.</span>
+          <span>Leí y acepto los términos y condiciones de Temiporã.</span>
         </label>
 
         <p v-if="error" class="mt-2 text-sm text-rojizo">{{ error }}</p>

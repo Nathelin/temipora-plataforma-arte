@@ -76,7 +76,7 @@ const tarjetas = computed(() => {
     {
       etiqueta: 'Ingresos de la plataforma',
       valor: formatearPrecio(t.comision, moneda.value),
-      detalle: 'Comisión Temipora sobre las ventas.',
+      detalle: 'Comisión Temiporã sobre las ventas.',
       destacada: true,
     },
     {
@@ -597,7 +597,7 @@ onMounted(cargar)
       </template>
 
       <p class="mt-4 text-xs leading-relaxed text-cafe/50">
-        Los ingresos de la plataforma son la comisión Temipora. El arancel es el
+        Los ingresos de la plataforma son la comisión Temiporã. El arancel es el
         informado por el medio de pago y se muestra como referencia.
       </p>
     </template>

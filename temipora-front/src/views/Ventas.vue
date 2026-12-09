@@ -341,7 +341,7 @@ onMounted(() => {
       <template #descripcion>
         <span class="block">
           Todo lo que cobraste por tus pedidos de servicio y tus productos: lo que pagó el cliente,
-          la comisión Temipora, el arancel de MercadoPago y tu neto.
+          la comisión Temiporã, el arancel de MercadoPago y tu neto.
         </span>
         <button
           type="button"
@@ -513,7 +513,7 @@ onMounted(() => {
                 <th class="px-4 py-3 font-semibold">Cliente</th>
                 <th class="px-4 py-3 font-semibold">Servicio / hito</th>
                 <th class="px-4 py-3 text-right font-semibold">El cliente pagó</th>
-                <th class="px-4 py-3 text-right font-semibold">Comisión Temipora</th>
+                <th class="px-4 py-3 text-right font-semibold">Comisión Temiporã</th>
                 <th class="px-4 py-3 text-right font-semibold">Arancel MercadoPago</th>
                 <th class="px-4 py-3 text-right font-semibold">Recibís</th>
                 <th class="px-4 py-3 font-semibold">Medio de pago</th>
@@ -549,7 +549,7 @@ onMounted(() => {
                     class="mt-0.5 block text-[11px] text-cafe/50"
                   >
                     Desc. {{ formatearPrecio(venta.descuentoMontoCobro, venta.monedaCobro) }}
-                    · lo financia Temipora
+                    · lo financia Temiporã
                   </span>
                 </td>
                 <td class="px-4 py-3 text-right whitespace-nowrap text-cafe/60">
@@ -632,7 +632,7 @@ onMounted(() => {
                 </dd>
               </div>
               <div class="text-right">
-                <dt class="text-[11px] uppercase tracking-wide text-cafe/45">Comisión Temipora</dt>
+                <dt class="text-[11px] uppercase tracking-wide text-cafe/45">Comisión Temiporã</dt>
                 <dd class="text-cafe/60">
                   {{ formatearPrecio(venta.comisionMontoCobro, venta.monedaCobro) }}
                 </dd>
@@ -654,7 +654,7 @@ onMounted(() => {
             <p v-if="tieneDescuento(venta)" class="mt-2 text-xs text-cafe/55">
               Descuento del cliente:
               {{ formatearPrecio(venta.descuentoMontoCobro, venta.monedaCobro) }}
-              · lo financia Temipora
+              · lo financia Temiporã
             </p>
 
             <p class="mt-2 text-xs text-cafe/55">
@@ -811,7 +811,7 @@ onMounted(() => {
                 <th class="px-4 py-3 font-semibold">Cliente</th>
                 <th class="px-4 py-3 font-semibold">Producto</th>
                 <th class="px-4 py-3 text-right font-semibold">El cliente pagó</th>
-                <th class="px-4 py-3 text-right font-semibold">Comisión Temipora</th>
+                <th class="px-4 py-3 text-right font-semibold">Comisión Temiporã</th>
                 <th class="px-4 py-3 text-right font-semibold">Arancel MercadoPago</th>
                 <th class="px-4 py-3 text-right font-semibold">Recibís</th>
                 <th class="px-4 py-3 font-semibold">Pago</th>
@@ -983,7 +983,7 @@ onMounted(() => {
                 </dd>
               </div>
               <div class="text-right">
-                <dt class="text-[11px] uppercase tracking-wide text-cafe/45">Comisión Temipora</dt>
+                <dt class="text-[11px] uppercase tracking-wide text-cafe/45">Comisión Temiporã</dt>
                 <dd class="text-cafe/60">
                   {{ formatearPrecio(venta.comisionMontoCobro, venta.monedaCobro) }}
                 </dd>

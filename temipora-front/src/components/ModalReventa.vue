@@ -159,7 +159,7 @@ async function guardar() {
           class="mt-4 rounded-xl border border-rosa/50 bg-rosa/10 px-4 py-3 text-sm"
         >
           <p class="flex items-center justify-between gap-3 text-cafe/75">
-            <span>Comisión Temipora ({{ comisionPorcentaje }}%)</span>
+            <span>Comisión Temiporã ({{ comisionPorcentaje }}%)</span>
             <span class="font-medium text-granate">−{{ formatear(liquidacion.comision) }}</span>
           </p>
           <template v-if="arancelPorcentaje != null">

@@ -1084,7 +1084,7 @@ onBeforeUnmount(() => {
                     v-if="esEntregaFisica"
                     class="mt-2 rounded-xl border border-coral/30 bg-rosa/15 px-3 py-2 text-xs leading-relaxed text-granate"
                   >
-                    <p class="font-semibold">Temipora no gestiona envíos.</p>
+                    <p class="font-semibold">Temiporã no gestiona envíos.</p>
                     <p class="mt-1">
                       El envío y la entrega se coordinan directamente entre artista y comprador.
                     </p>
@@ -1529,7 +1529,7 @@ onBeforeUnmount(() => {
                 v-if="esEntregaFisica"
                 class="mt-2 rounded-lg border border-coral/20 bg-rosa/20 px-3 py-2 text-xs leading-relaxed text-granate"
               >
-                Entrega física: Temipora no gestiona envíos. El envío y la entrega
+                Entrega física: Temiporã no gestiona envíos. El envío y la entrega
                 se coordinan directamente entre artista y comprador.
               </p>
               <p v-else class="mt-2 text-xs text-cafe/45">
@@ -1846,7 +1846,7 @@ onBeforeUnmount(() => {
           <div class="mt-5 space-y-4 text-sm leading-relaxed text-cafe/75">
             <p>
               Permitir la reventa significa que quien compre una pieza única puede
-              transferirla a otra persona dentro de Temipora. Vos seguís siendo el
+              transferirla a otra persona dentro de Temiporã. Vos seguís siendo el
               autor: no se transfiere el derecho de autor.
             </p>
 
@@ -1872,7 +1872,7 @@ onBeforeUnmount(() => {
               <p class="font-semibold text-granate">Precio y comisión</p>
               <p class="mt-1">
                 El revendedor fija el precio de la pieza hasta el precio original de
-                publicación. Temipora descuenta su comisión de reventa al revendedor.
+                publicación. Temiporã descuenta su comisión de reventa al revendedor.
                 En esta versión la reventa no genera ingresos adicionales para el artista original.
               </p>
             </div>
@@ -1888,7 +1888,7 @@ onBeforeUnmount(() => {
 
             <p class="rounded-xl bg-crema/70 px-4 py-3 text-xs text-cafe/65">
               Si no habilitás la reventa, la pieza no podrá transferirse a otra
-              persona dentro de Temipora.
+              persona dentro de Temiporã.
             </p>
           </div>
 

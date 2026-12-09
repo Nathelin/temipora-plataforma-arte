@@ -10,7 +10,7 @@ const errorAccion = ref('')
 const mensaje = ref('')
 const versiones = ref([])
 const comision = ref(null)
-const titulo = ref('Términos y condiciones de Temipora')
+const titulo = ref('Términos y condiciones de Temiporã')
 const contenido = ref('')
 
 const vigente = computed(() => versiones.value.find((v) => v.vigente) || null)

@@ -264,7 +264,7 @@ onMounted(cargar)
               <option value="FISICA">Física — requiere coordinación de envío</option>
             </select>
             <p class="text-xs text-cafe/50 mt-1">
-              Si es física, el formulario mostrará que Temipora no gestiona envíos.
+              Si es física, el formulario mostrará que Temiporã no gestiona envíos.
             </p>
           </div>
 
