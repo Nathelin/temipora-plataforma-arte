@@ -81,6 +81,29 @@ class EmailPlantillaServiceTest {
     }
 
     @Test
+    void reactivacion_resaltaLosMotivosDeLaRecomendacion() {
+        OfertaEmail oferta = new OfertaEmail(
+            9L,
+            "Retrato en acuarela",
+            "artista_uno",
+            null,
+            "1200.00",
+            "ARS",
+            new BigDecimal("10.00"),
+            "Artista que seguís",
+            List.of("Artista que seguís", "Buenas reseñas: 4.8", "Estilo: Anime"),
+            "http://localhost:5173/ofertas/token?oferta=9");
+
+        String html = service.reactivacion(
+            "Ana", List.of(oferta), "token-baja");
+
+        assertThat(html)
+            .doesNotContain("Por qué te la recomendamos")
+            .contains("Artista que seguís · Buenas reseñas: 4.8")
+            .doesNotContain("Estilo: Anime");
+    }
+
+    @Test
     void cierre_llevaLasAlternativasAlDetalleDelServicio() {
         EmailPlantillaService.CierreEmail cierre =
             new EmailPlantillaService.CierreEmail(

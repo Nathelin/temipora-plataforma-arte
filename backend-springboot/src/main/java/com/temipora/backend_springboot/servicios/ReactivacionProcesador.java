@@ -131,6 +131,7 @@ public class ReactivacionProcesador {
 
         List<RecomendacionService.ServicioPuntuado> seleccionados = new ArrayList<>();
         Map<Long, String> motivos = new HashMap<>();
+        Map<Long, List<String>> razones = new HashMap<>();
         for (RecomendacionService.ServicioPuntuado item : items) {
             Servicio servicio = item.servicio();
             if (servicio == null
@@ -142,6 +143,7 @@ public class ReactivacionProcesador {
             }
             seleccionados.add(item);
             motivos.put(servicio.getIdServicio(), item.motivo());
+            razones.put(servicio.getIdServicio(), item.razones());
             if (seleccionados.size() >= Math.max(
                     1, config.getMaxOfertasPorUsuario())) {
                 break;
@@ -200,7 +202,7 @@ public class ReactivacionProcesador {
             TIPO_REFERENCIA);
 
         if (usuario.isRecibirEmailsPromocionales()) {
-            enviarEmail(usuario, guardada, motivos, tokenAcceso);
+            enviarEmail(usuario, guardada, motivos, razones, tokenAcceso);
         }
 
         log.info("Campaña {} generada para el usuario {} con {} oferta(s).",
@@ -212,6 +214,7 @@ public class ReactivacionProcesador {
             Usuario usuario,
             CampanaReactivacion campana,
             Map<Long, String> motivos,
+            Map<Long, List<String>> razones,
             String tokenAcceso) {
         if (usuario.getTokenBajaEmail() == null
                 || usuario.getTokenBajaEmail().isBlank()) {
@@ -247,6 +250,7 @@ public class ReactivacionProcesador {
                 oferta.getPorcentajeDescuento(),
                 motivos.getOrDefault(
                     servicio.getIdServicio(), "Tiene cupos disponibles"),
+                razones.getOrDefault(servicio.getIdServicio(), List.of()),
                 url));
         }
 

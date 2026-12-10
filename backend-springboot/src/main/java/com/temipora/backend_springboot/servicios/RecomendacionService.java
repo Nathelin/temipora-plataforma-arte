@@ -1,6 +1,7 @@
 package com.temipora.backend_springboot.servicios;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -64,7 +65,24 @@ public class RecomendacionService {
         this.configuracionService = configuracionService;
     }
 
-    public record ServicioPuntuado(Servicio servicio, double score, String motivo) {
+    /**
+     * {@code razones} son los distintivos que explican la recomendación
+     * (por ejemplo "Artista que seguís" + "Buenas reseñas: 4.8"). {@code motivo}
+     * conserva el motivo principal para no romper los usos existentes.
+     */
+    public record ServicioPuntuado(
+            Servicio servicio,
+            double score,
+            String motivo,
+            List<String> razones) {
+
+        public ServicioPuntuado(Servicio servicio, double score, String motivo) {
+            this(servicio, score, motivo, List.of());
+        }
+
+        public ServicioPuntuado {
+            razones = razones == null ? List.of() : List.copyOf(razones);
+        }
     }
 
     public record ResultadoRanking(List<ServicioPuntuado> items, boolean personalizado) {
@@ -191,7 +209,8 @@ public class RecomendacionService {
                 * jaccard(tags, senales.etiquetasInteres())
                 + PESO_SIMILITUD_CATEGORIAS
                 * jaccard(categorias, senales.categoriasInteres());
-            double rating = ratingScore(promedios.get(servicio.getIdServicio()));
+            PromedioReseniasDTO promedio = promedios.get(servicio.getIdServicio());
+            double rating = ratingScore(promedio);
             double recencia = recencia(
                 idArtista != null ? senales.ultimaInteraccion().get(idArtista) : null,
                 config.getDiasDecaimiento());
@@ -207,11 +226,17 @@ public class RecomendacionService {
                 + peso(config.getPesoRecencia()) * recencia
                 + peso(config.getPesoPrecio()) * precio;
 
+            List<String> razones = razonesRanking(
+                favoritoArtista > 0,
+                favoritoServicio > 0,
+                historial > 0,
+                coCompra,
+                coVisita,
+                etiquetas,
+                promedio,
+                etiquetasCompartidas(servicio, senales.etiquetasInteres()));
             puntuados.add(new ServicioPuntuado(
-                servicio,
-                score,
-                motivo(favoritoArtista, favoritoServicio, historial,
-                    coCompra, coVisita, etiquetas, rating)));
+                servicio, score, razones.get(0), razones));
         }
 
         puntuados.sort(Comparator.comparingDouble(ServicioPuntuado::score).reversed());
@@ -237,10 +262,18 @@ public class RecomendacionService {
 
         List<ServicioPuntuado> puntuados = new ArrayList<>();
         for (Servicio servicio : candidatos) {
+            PromedioReseniasDTO promedio = promedios.get(servicio.getIdServicio());
+            List<String> razones = new ArrayList<>();
+            String resenias = reseniasDestacadas(promedio);
+            if (resenias != null) {
+                razones.add(resenias);
+            }
+            razones.add("Propuesta para retomar");
             puntuados.add(new ServicioPuntuado(
                 servicio,
-                ratingScore(promedios.get(servicio.getIdServicio())),
-                "Propuesta para retomar"));
+                ratingScore(promedio),
+                razones.get(0),
+                razones));
         }
         puntuados.sort(Comparator.comparingDouble(ServicioPuntuado::score).reversed());
         return aplicarDiversidad(puntuados, config, monedaDestino);
@@ -647,36 +680,85 @@ public class RecomendacionService {
         return a != null && b != null && (a == b || Objects.equals(a, b));
     }
 
-    private String motivo(
-            double favoritoArtista,
-            double favoritoServicio,
-            double historial,
+    /**
+     * Construye los distintivos que se muestran en el mail de reactivación.
+     * El primero queda como motivo principal, por eso se ordenan de mayor a
+     * menor relevancia para el usuario.
+     */
+    private List<String> razonesRanking(
+            boolean favoritoArtista,
+            boolean favoritoServicio,
+            boolean historial,
             double coCompra,
             double coVisita,
             double etiquetas,
-            double rating) {
-        if (favoritoArtista > 0) {
-            return "Artista que seguís";
+            PromedioReseniasDTO promedio,
+            List<String> etiquetasCompartidas) {
+        List<String> razones = new ArrayList<>();
+        if (favoritoArtista) {
+            razones.add("Artista que seguís");
         }
-        if (favoritoServicio > 0) {
-            return "Servicio que guardaste";
+        if (favoritoServicio) {
+            razones.add("Servicio que guardaste");
         }
-        if (historial > 0) {
-            return "Ya trabajaste con este artista";
+        if (historial) {
+            razones.add("Ya trabajaste con este artista");
+        }
+        String resenias = reseniasDestacadas(promedio);
+        if (resenias != null) {
+            razones.add(resenias);
+        }
+        for (String etiqueta : etiquetasCompartidas) {
+            razones.add("Estilo: " + etiqueta);
         }
         if (coCompra >= 0.15) {
-            return "Elegido por clientes como vos";
+            razones.add("Elegido por clientes como vos");
         }
         if (coVisita >= 0.15) {
-            return "Popular entre quienes vieron lo mismo";
+            razones.add("Popular entre quienes vieron lo mismo");
         }
-        if (etiquetas >= 0.25) {
-            return "Estilo parecido a lo que te gusta";
+        if (etiquetas >= 0.25 && etiquetasCompartidas.isEmpty()) {
+            razones.add("Estilo parecido a lo que te gusta");
         }
-        if (rating >= 0.8) {
-            return "Buenas reseñas";
+        if (razones.isEmpty()) {
+            razones.add("Tiene cupos disponibles");
         }
-        return "Tiene cupos disponibles";
+        return razones.stream().distinct().limit(4).toList();
+    }
+
+    private List<String> etiquetasCompartidas(
+            Servicio servicio, Set<Long> etiquetasInteres) {
+        if (servicio.getEtiquetas() == null || servicio.getEtiquetas().isEmpty()
+                || etiquetasInteres == null || etiquetasInteres.isEmpty()) {
+            return List.of();
+        }
+        List<String> nombres = new ArrayList<>();
+        for (ServicioEtiqueta asignacion : servicio.getEtiquetas()) {
+            Etiqueta etiqueta = asignacion != null ? asignacion.getEtiqueta() : null;
+            if (etiqueta != null
+                    && etiqueta.getIdEtiqueta() != null
+                    && etiquetasInteres.contains(etiqueta.getIdEtiqueta())
+                    && etiqueta.getNombre() != null
+                    && !etiqueta.getNombre().isBlank()
+                    && !nombres.contains(etiqueta.getNombre())) {
+                nombres.add(etiqueta.getNombre());
+                if (nombres.size() == 2) {
+                    break;
+                }
+            }
+        }
+        return nombres;
+    }
+
+    private String reseniasDestacadas(PromedioReseniasDTO promedio) {
+        if (promedio == null || promedio.getCantidad() <= 0
+                || promedio.getPromedio() == null
+                || promedio.getPromedio().doubleValue() < 4.0) {
+            return null;
+        }
+        return "Buenas reseñas: " + promedio.getPromedio()
+            .setScale(1, RoundingMode.HALF_UP)
+            .toPlainString();
     }
 
     private boolean respetaTiempoEntrega(

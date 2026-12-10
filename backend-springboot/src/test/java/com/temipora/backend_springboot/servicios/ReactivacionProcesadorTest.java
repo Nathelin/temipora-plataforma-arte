@@ -231,6 +231,38 @@ class ReactivacionProcesadorTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void procesar_pasaLasRazonesDeLaRecomendacionAlEmail() {
+        Usuario usuario = usuario(1L, true, true, EPreferenciaContenidoSensible.ADVERTIR);
+        usuario.setTokenBajaEmail("token-existente");
+        usuario.setNombreDisplay("Cosmo");
+        when(usuarioRepository.findByIdUsuario(1L)).thenReturn(Optional.of(usuario));
+        when(solicitudRepository.serviciosConSolicitudActiva(eq(1L), any()))
+            .thenReturn(List.of());
+        when(monedaService.predeterminada()).thenReturn(moneda());
+        Servicio servicio = servicio(10L, usuario(2L), false);
+        when(recomendacionService.rankear(any(), eq(1L), any()))
+            .thenReturn(new RecomendacionService.ResultadoRanking(
+                List.of(new RecomendacionService.ServicioPuntuado(
+                    servicio,
+                    1.0,
+                    "Artista que seguís",
+                    List.of("Artista que seguís", "Buenas reseñas: 4.8"))),
+                true));
+        prepararPersistencia();
+
+        assertThat(procesar()).isEqualTo(1);
+
+        ArgumentCaptor<List<OfertaEmail>> captor =
+            ArgumentCaptor.forClass(List.class);
+        verify(emailPlantillaService).reactivacion(
+            eq("Cosmo"), captor.capture(), eq("token-existente"));
+        assertThat(captor.getValue()).hasSize(1);
+        assertThat(captor.getValue().get(0).razones())
+            .containsExactly("Artista que seguís", "Buenas reseñas: 4.8");
+    }
+
+    @Test
     void procesar_sinEmailsPromocionales_noEnviaCorreo() {
         prepararUsuario();
         when(monedaService.predeterminada()).thenReturn(moneda());

@@ -539,8 +539,30 @@ public class EmailPlantillaService {
         vista.put("precioConDescuento", precioConDescuento(oferta));
         vista.put("moneda", oferta.moneda());
         vista.put("motivo", oferta.motivo());
+        List<String> razones = razonesOferta(oferta);
+        vista.put("razones", razones);
+        vista.put("razonesTexto", String.join(" · ", razones));
         vista.put("url", oferta.url());
         return vista;
+    }
+
+    private List<String> razonesOferta(OfertaEmail oferta) {
+        List<String> razones = new ArrayList<>();
+        if (oferta.motivo() != null && !oferta.motivo().isBlank()) {
+            razones.add(oferta.motivo().trim());
+        }
+        for (String razon : oferta.razones()) {
+            if (razones.size() >= 2) {
+                break;
+            }
+            if (razon != null && !razon.isBlank()) {
+                String limpia = razon.trim();
+                if (!razones.contains(limpia)) {
+                    razones.add(limpia);
+                }
+            }
+        }
+        return razones;
     }
 
     private String imagen(OfertaEmail oferta) {
