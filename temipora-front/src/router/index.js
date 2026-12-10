@@ -53,6 +53,7 @@ const Perfil = () => import('../views/Perfil.vue')
 const Favoritos = () => import('../views/Favoritos.vue')
 const FavoritosArtistas = () => import('../views/FavoritosArtistas.vue')
 const FavoritosServicios = () => import('../views/FavoritosServicios.vue')
+const FavoritosProductos = () => import('../views/FavoritosProductos.vue')
 const Servicios = () => import('../views/Servicios.vue')
 const ServicioDetalle = () => import('../views/ServicioDetalle.vue')
 const AlternativasServicio = () => import('../views/AlternativasServicio.vue')
@@ -210,6 +211,12 @@ const routes = [
         name: 'favoritos-servicios',
         component: FavoritosServicios,
         meta: { title: 'Servicios favoritos', requiresAuth: true },
+      },
+      {
+        path: 'favoritos/productos',
+        name: 'favoritos-productos',
+        component: FavoritosProductos,
+        meta: { title: 'Productos favoritos', requiresAuth: true },
       },
       {
         path: 'notificaciones',

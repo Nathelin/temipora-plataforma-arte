@@ -7,6 +7,7 @@ const secciones = [
   { name: 'favoritos', etiqueta: 'Resumen' },
   { name: 'favoritos-artistas', etiqueta: 'Artistas' },
   { name: 'favoritos-servicios', etiqueta: 'Servicios' },
+  { name: 'favoritos-productos', etiqueta: 'Productos' },
 ]
 
 function activa(name) {

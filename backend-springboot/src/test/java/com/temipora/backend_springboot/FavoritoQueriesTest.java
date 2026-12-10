@@ -12,11 +12,15 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
 import com.temipora.backend_springboot.modelo.ArtistaFavorito;
+import com.temipora.backend_springboot.modelo.EstadoProducto;
 import com.temipora.backend_springboot.modelo.EstadoServicio;
 import com.temipora.backend_springboot.modelo.EstadoSolicitud;
+import com.temipora.backend_springboot.modelo.EstadoVariante;
 import com.temipora.backend_springboot.modelo.ModoRecepcionSolicitud;
+import com.temipora.backend_springboot.modelo.ProductoFavorito;
 import com.temipora.backend_springboot.modelo.ServicioFavorito;
 import com.temipora.backend_springboot.repositorios.ArtistaFavoritoRepository;
+import com.temipora.backend_springboot.repositorios.ProductoFavoritoRepository;
 import com.temipora.backend_springboot.repositorios.ServicioFavoritoRepository;
 import com.temipora.backend_springboot.repositorios.ServicioRepository;
 
@@ -31,6 +35,9 @@ class FavoritoQueriesTest {
 
 	@Autowired
 	private ServicioFavoritoRepository servicioFavoritoRepository;
+
+	@Autowired
+	private ProductoFavoritoRepository productoFavoritoRepository;
 
 	@Autowired
 	private ServicioRepository servicioRepository;
@@ -100,6 +107,42 @@ class FavoritoQueriesTest {
 
 		assertThat(pagina.getContent()).isEmpty();
 		assertThat(pagina.getTotalElements()).isZero();
+	}
+
+	@Test
+	void buscarProductos_usuarioInexistente_devuelvePaginaVacia() {
+		Page<ProductoFavorito> pagina = productoFavoritoRepository.buscar(
+			-1L,
+			null,
+			null,
+			EstadoProducto.DISPONIBLE,
+			EstadoVariante.DISPONIBLE,
+			PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "fechaAgregado")));
+
+		assertThat(pagina.getContent()).isEmpty();
+		assertThat(pagina.getTotalElements()).isZero();
+	}
+
+	@Test
+	void buscarProductos_conBusquedaYFiltros_esValido() {
+		Page<ProductoFavorito> disponibles = productoFavoritoRepository.buscar(
+			-1L,
+			"%retrato%",
+			"DISPONIBLE",
+			EstadoProducto.DISPONIBLE,
+			EstadoVariante.DISPONIBLE,
+			PageRequest.of(0, 10, Sort.by(Sort.Direction.ASC, "producto.titulo")));
+
+		Page<ProductoFavorito> noDisponibles = productoFavoritoRepository.buscar(
+			-1L,
+			null,
+			"NO_DISPONIBLE",
+			EstadoProducto.DISPONIBLE,
+			EstadoVariante.DISPONIBLE,
+			PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "fechaAgregado")));
+
+		assertThat(disponibles.getContent()).isEmpty();
+		assertThat(noDisponibles.getContent()).isEmpty();
 	}
 
 	@Test

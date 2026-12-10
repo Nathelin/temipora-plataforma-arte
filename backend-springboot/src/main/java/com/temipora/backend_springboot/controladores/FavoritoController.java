@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.temipora.backend_springboot.modelo.ArtistaFavoritoDTO;
 import com.temipora.backend_springboot.modelo.PaginaDTO;
+import com.temipora.backend_springboot.modelo.ProductoFavoritoDTO;
 import com.temipora.backend_springboot.modelo.ServicioFavoritoDTO;
 import com.temipora.backend_springboot.servicios.FavoritoService;
 
@@ -118,6 +119,18 @@ public class FavoritoController {
     // ------------------------------------------------------------------
     // Productos
     // ------------------------------------------------------------------
+
+    @GetMapping("/productos")
+    public PaginaDTO<ProductoFavoritoDTO> listarProductos(
+            @RequestParam(defaultValue = "0") int pagina,
+            @RequestParam(defaultValue = "12") int tamanio,
+            @RequestParam(required = false) String q,
+            @RequestParam(defaultValue = "recientes") String orden,
+            @RequestParam(defaultValue = "todos") String estado,
+            Authentication authentication) {
+        return favoritoService.listarProductos(
+            authentication.getName(), pagina, tamanio, q, orden, estado);
+    }
 
     @GetMapping("/productos/ids")
     public List<Long> listarIdsProductos(Authentication authentication) {
