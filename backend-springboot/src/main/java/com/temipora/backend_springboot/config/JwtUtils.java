@@ -1,5 +1,6 @@
 package com.temipora.backend_springboot.config;
 
+import java.time.Instant;
 import java.util.Date;
 import java.util.function.Function;
 
@@ -56,6 +57,13 @@ public class JwtUtils {
 
     public String obtenerRolToken(String token) {
         return obtenerUnClaim(token, claims -> claims.get("rol", String.class));
+    }
+
+    public Instant obtenerEmisionToken(String token) {
+        return obtenerUnClaim(token, claims -> {
+            Date emitido = claims.getIssuedAt();
+            return emitido != null ? emitido.toInstant() : null;
+        });
     }
 
 

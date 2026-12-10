@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light only">
+  <title>Temiporã</title>
+</head>
+<body style="margin:0;padding:0;background:#f6ece6;font-family:Arial,Helvetica,sans-serif;color:#4a1d2e;">
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#f6ece6;" th:text="${preheader}">Tu contraseña de Temiporã se actualizó correctamente.</div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f6ece6;">
+    <tr>
+      <td align="center" style="padding:32px 12px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:#ffffff;border:1px solid #f3d3cd;border-radius:24px;">
+          <tr>
+            <td style="padding:32px;">
+              <div style="font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#c2185b;">Listo</div>
+              <h1 style="margin:10px 0 12px;font-size:26px;line-height:1.2;color:#4a1d2e;">Tu contraseña se actualizó</h1>
+              <p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#6e3b4d;">
+                Hola, <span th:text="${nombre}">Ana</span>. La contraseña de tu cuenta de Temiporã se cambió correctamente.
+              </p>
+              <p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#6e3b4d;">
+                Por seguridad, cerramos las sesiones que estaban abiertas antes del cambio. La próxima vez que inicies sesión, usá la nueva contraseña.
+              </p>
+              <div style="border-top:1px solid #f3d3cd;padding-top:18px;margin-top:22px;">
+                <p style="margin:0;font-size:13px;line-height:1.6;color:#8a5a6a;">
+                  Si no realizaste este cambio, escribinos de inmediato a
+                  <a th:href="'mailto:' + ${contacto}" th:text="${contacto}" href="mailto:temiporasupport@gmail.com" style="color:#b83e57;">temiporasupport@gmail.com</a>.
+                </p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

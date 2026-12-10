@@ -28,7 +28,10 @@ import com.temipora.backend_springboot.config.JwtUtils;
 import com.temipora.backend_springboot.config.SecurityConfig;
 import com.temipora.backend_springboot.modelo.ArtistaFavoritoDTO;
 import com.temipora.backend_springboot.modelo.ERol;
+import com.temipora.backend_springboot.modelo.EstadoProducto;
 import com.temipora.backend_springboot.modelo.PaginaDTO;
+import com.temipora.backend_springboot.modelo.ProductoCatalogoDTO;
+import com.temipora.backend_springboot.modelo.ProductoFavoritoDTO;
 import com.temipora.backend_springboot.modelo.ServicioDTO;
 import com.temipora.backend_springboot.modelo.ServicioFavoritoDTO;
 import com.temipora.backend_springboot.servicios.FavoritoService;
@@ -283,6 +286,55 @@ class FavoritoControllerTest {
     }
 
     // ---------------------------------------------------------------
+    // GET /api/favoritos/productos
+    // ---------------------------------------------------------------
+
+    @Test
+    void listarProductos_sinToken_devuelve401() throws Exception {
+        mockMvc.perform(get("/api/favoritos/productos"))
+            .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(favoritoService);
+    }
+
+    @Test
+    void listarProductos_conToken_devuelveFavoritos() throws Exception {
+        stubUsuarioConRol("cliente1", ERol.CLIENTE);
+        when(favoritoService.listarProductos(
+                "cliente1", 0, 12, null, "recientes", "todos"))
+            .thenReturn(pagina(List.of(productoDto()), 1));
+
+        mockMvc.perform(get("/api/favoritos/productos")
+                .header("Authorization", "Bearer " + token("cliente1", ERol.CLIENTE)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.contenido[0].idProducto").value(9))
+            .andExpect(jsonPath("$.contenido[0].disponible").value(true))
+            .andExpect(jsonPath("$.contenido[0].estado").value("DISPONIBLE"))
+            .andExpect(jsonPath("$.contenido[0].producto.titulo").value("Obra original"))
+            .andExpect(jsonPath("$.totalElementos").value(1));
+    }
+
+    @Test
+    void listarProductos_conParametros_losPropagaAlServicio() throws Exception {
+        stubUsuarioConRol("cliente1", ERol.CLIENTE);
+        when(favoritoService.listarProductos(
+                "cliente1", 2, 6, "retrato", "alfabetico", "disponibles"))
+            .thenReturn(pagina(List.of(), 0));
+
+        mockMvc.perform(get("/api/favoritos/productos")
+                .param("pagina", "2")
+                .param("tamanio", "6")
+                .param("q", "retrato")
+                .param("orden", "alfabetico")
+                .param("estado", "disponibles")
+                .header("Authorization", "Bearer " + token("cliente1", ERol.CLIENTE)))
+            .andExpect(status().isOk());
+
+        verify(favoritoService).listarProductos(
+            "cliente1", 2, 6, "retrato", "alfabetico", "disponibles");
+    }
+
+    // ---------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------
 
@@ -322,6 +374,22 @@ class FavoritoControllerTest {
                 .idServicio(5L)
                 .nombre("Retrato digital")
                 .nombreArtista("artista1")
+                .build())
+            .build();
+    }
+
+    private ProductoFavoritoDTO productoDto() {
+        return ProductoFavoritoDTO.builder()
+            .idProducto(9L)
+            .fechaAgregado(LocalDateTime.now())
+            .disponible(true)
+            .estado(EstadoProducto.DISPONIBLE)
+            .artistaActivo(true)
+            .producto(ProductoCatalogoDTO.builder()
+                .idProducto(9L)
+                .titulo("Obra original")
+                .nombreArtista("artista1")
+                .disponible(true)
                 .build())
             .build();
     }

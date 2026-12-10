@@ -1129,7 +1129,7 @@ function irASubirImagen(imagen = null) {
     >
       <p class="font-display text-lg font-bold text-granate">Esta cuenta no está disponible.</p>
       <p class="mt-2 text-sm leading-relaxed text-cafe/70">
-        La persona dio de baja su cuenta o ya no está activa en Temipora.
+        La persona dio de baja su cuenta o ya no está activa en Temiporã.
       </p>
       <router-link
         to="/explorar"

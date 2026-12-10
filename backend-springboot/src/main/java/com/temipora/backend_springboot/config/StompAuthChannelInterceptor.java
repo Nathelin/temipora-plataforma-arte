@@ -89,6 +89,12 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
                 ? acceso.loadUserForSession(nombreUsuario)
                 : userDetailsService.loadUserByUsername(nombreUsuario);
             if (userDetailsService instanceof AccesoUsuarioService acceso
+                    && !acceso.sesionVigente(
+                        nombreUsuario, jwtUtils.obtenerEmisionToken(token))) {
+                throw new MessagingException(
+                    "La sesión venció. Iniciá sesión nuevamente.");
+            }
+            if (userDetailsService instanceof AccesoUsuarioService acceso
                     && acceso.restriccionVigente(nombreUsuario)
                         .filter(alcance -> alcance == AlcanceSancion.ENTREGAS
                             || alcance == AlcanceSancion.PAGOS)

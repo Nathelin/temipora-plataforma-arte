@@ -22,7 +22,11 @@ import com.temipora.backend_springboot.modelo.AlcanceSancion;
 public class EmailPlantillaService {
 
     public static final String ASUNTO_REACTIVACION =
-        "Ofertas para retomar tus compras en Temipora";
+        "Ofertas para retomar tus compras en Temiporã";
+    public static final String ASUNTO_RECUPERACION_CONTRASENIA =
+        "Restablecé tu contraseña en Temiporã";
+    public static final String ASUNTO_CONTRASENIA_ACTUALIZADA =
+        "Tu contraseña de Temiporã se actualizó";
 
     private static final String PLANTILLA_REACTIVACION = "emails/reactivacion";
     private static final String PLANTILLA_CIERRE = "emails/cierre";
@@ -30,14 +34,18 @@ public class EmailPlantillaService {
     private static final String PLANTILLA_BAJA_CONFIRMADA = "emails/baja-confirmada";
     private static final String PLANTILLA_BAJA_INVALIDA = "emails/baja-invalida";
     private static final String PLANTILLA_SANCION = "emails/sancion";
+    private static final String PLANTILLA_RECUPERACION_CONTRASENIA =
+        "emails/recuperacion-contrasenia";
+    private static final String PLANTILLA_CONTRASENIA_ACTUALIZADA =
+        "emails/contrasenia-actualizada";
     private static final String PREHEADER_REACTIVACION =
-        "Tenés ofertas con descuento esperándote en Temipora.";
+        "Tenés ofertas con descuento esperándote en Temiporã.";
     private static final String PREHEADER_CIERRE =
-        "Novedades sobre tus solicitudes y pedidos en Temipora.";
+        "Novedades sobre tus solicitudes y pedidos en Temiporã.";
     private static final String PREHEADER_RECORDATORIO =
-        "Tenés pagos o entregas pendientes en Temipora.";
+        "Tenés pagos o entregas pendientes en Temiporã.";
     private static final String PREHEADER_SANCION =
-        "Hay una restricción activa en tu cuenta de Temipora.";
+        "Hay una restricción activa en tu cuenta de Temiporã.";
 
     private static final DateTimeFormatter FECHA_CIERRE =
         DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -123,7 +131,7 @@ public class EmailPlantillaService {
 
     public String asuntoCierre(List<CierreEmail> cierres) {
         if (cierres == null || cierres.isEmpty()) {
-            return "Novedades sobre tus pedidos en Temipora";
+            return "Novedades sobre tus pedidos en Temiporã";
         }
         if (cierres.size() == 1) {
             CierreEmail cierre = cierres.get(0);
@@ -161,8 +169,8 @@ public class EmailPlantillaService {
                 return "URGENTE: pagos y entregas pendientes — tu cuenta en riesgo";
             }
             return riesgo
-                ? "Tu cuenta en riesgo: pagos y entregas pendientes en Temipora"
-                : "Tenés pagos y entregas pendientes en Temipora";
+                ? "Tu cuenta en riesgo: pagos y entregas pendientes en Temiporã"
+                : "Tenés pagos y entregas pendientes en Temiporã";
         }
         if (hayPagos) {
             if (pagoCuentaEnRiesgo && riesgo) {
@@ -180,23 +188,23 @@ public class EmailPlantillaService {
                 return "URGENTE: entregá hoy o tu cuenta queda limitada";
             }
             return riesgo
-                ? "Tu cuenta puede quedar limitada: entrega pendiente en Temipora"
+                ? "Tu cuenta puede quedar limitada: entrega pendiente en Temiporã"
                 : "Entrega pendiente: evitá que se limite tu cuenta";
         }
-        return "Tenés pendientes en Temipora";
+        return "Tenés pendientes en Temiporã";
     }
 
     public String asuntoSancion(AlcanceSancion alcance) {
         if (alcance == AlcanceSancion.ENTREGAS) {
-            return "Tu cuenta quedó limitada a entregas en Temipora";
+            return "Tu cuenta quedó limitada a entregas en Temiporã";
         }
         if (alcance == AlcanceSancion.ACCESO) {
-            return "Tu cuenta quedó inhabilitada en Temipora";
+            return "Tu cuenta quedó inhabilitada en Temiporã";
         }
         if (alcance == AlcanceSancion.VENTAS) {
-            return "Tus ventas quedaron suspendidas en Temipora";
+            return "Tus ventas quedaron suspendidas en Temiporã";
         }
-        return "Tu cuenta tiene una restricción en Temipora";
+        return "Tu cuenta tiene una restricción en Temiporã";
     }
 
     public String sancion(String nombre, SancionEmail datos) {
@@ -276,6 +284,30 @@ public class EmailPlantillaService {
 
     public String bajaInvalida() {
         return templateEngine.process(PLANTILLA_BAJA_INVALIDA, contexto());
+    }
+
+    public String recuperacionContrasenia(
+            String nombre, String token, int minutosVigencia) {
+        Context contexto = contexto();
+        contexto.setVariable("nombre", nombre);
+        contexto.setVariable("preheader",
+            "Recibimos un pedido para restablecer tu contraseña.");
+        contexto.setVariable("url",
+            baseFront() + "/restablecer-contrasenia?token=" + url(token));
+        contexto.setVariable("minutos", minutosVigencia);
+        contexto.setVariable("contacto", contactoEmail);
+        return templateEngine.process(
+            PLANTILLA_RECUPERACION_CONTRASENIA, contexto);
+    }
+
+    public String contraseniaActualizada(String nombre) {
+        Context contexto = contexto();
+        contexto.setVariable("nombre", nombre);
+        contexto.setVariable("preheader",
+            "Tu contraseña de Temiporã se actualizó correctamente.");
+        contexto.setVariable("contacto", contactoEmail);
+        return templateEngine.process(
+            PLANTILLA_CONTRASENIA_ACTUALIZADA, contexto);
     }
 
     private Context contexto() {
@@ -507,8 +539,30 @@ public class EmailPlantillaService {
         vista.put("precioConDescuento", precioConDescuento(oferta));
         vista.put("moneda", oferta.moneda());
         vista.put("motivo", oferta.motivo());
+        List<String> razones = razonesOferta(oferta);
+        vista.put("razones", razones);
+        vista.put("razonesTexto", String.join(" · ", razones));
         vista.put("url", oferta.url());
         return vista;
+    }
+
+    private List<String> razonesOferta(OfertaEmail oferta) {
+        List<String> razones = new ArrayList<>();
+        if (oferta.motivo() != null && !oferta.motivo().isBlank()) {
+            razones.add(oferta.motivo().trim());
+        }
+        for (String razon : oferta.razones()) {
+            if (razones.size() >= 2) {
+                break;
+            }
+            if (razon != null && !razon.isBlank()) {
+                String limpia = razon.trim();
+                if (!razones.contains(limpia)) {
+                    razones.add(limpia);
+                }
+            }
+        }
+        return razones;
     }
 
     private String imagen(OfertaEmail oferta) {

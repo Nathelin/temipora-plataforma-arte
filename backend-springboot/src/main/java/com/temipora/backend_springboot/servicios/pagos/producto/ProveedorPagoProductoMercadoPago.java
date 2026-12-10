@@ -95,7 +95,7 @@ public class ProveedorPagoProductoMercadoPago implements ProveedorPagoProducto {
             linea.put("title", item.getTituloProducto()
                 + (item.getNombreVariante() != null
                     ? " - " + item.getNombreVariante() : ""));
-            linea.put("description", "Compra en Temipora");
+            linea.put("description", "Compra en Temiporã");
             linea.put("quantity", item.getCantidad());
             linea.put("currency_id", "ARS");
             linea.put("unit_price", item.getPrecioCobro());

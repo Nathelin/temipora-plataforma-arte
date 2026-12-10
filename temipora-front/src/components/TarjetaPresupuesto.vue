@@ -266,11 +266,11 @@ function formatearRecargo(recargo) {
         <div v-if="!sinComision" class="flex items-center justify-between gap-3">
           <dt class="text-cafe/60">
             <span class="inline-flex items-center gap-1.5">
-              Comisión Temipora ({{ formatearMonto(comisionPorcentaje) }}%)
+              Comisión Temiporã ({{ formatearMonto(comisionPorcentaje) }}%)
               <BurbujaInfo
                 v-if="tieneDescuento"
                 tono="descuento"
-                etiqueta="Descuento financiado por Temipora"
+                etiqueta="Descuento financiado por Temiporã"
               >
                 Este cliente aplicó un descuento de reactivación del
                 {{ formatearMonto(descuentoPorcentaje) }}%
@@ -278,14 +278,14 @@ function formatearRecargo(recargo) {
                 El cliente paga
                 {{ formatearMoneda(presupuesto.precioFinalClienteMostrado
                   ?? presupuesto.precioFinalCliente) }}
-                (descuento financiado por Temipora) y tu liquidación no cambia.
+                (descuento financiado por Temiporã) y tu liquidación no cambia.
               </BurbujaInfo>
             </span>
           </dt>
           <dd class="text-cafe">− {{ formatearMoneda(comisionNominalMostrada) }}</dd>
         </div>
         <div v-else class="flex items-center justify-between gap-3">
-          <dt class="text-cafe/60">Comisión Temipora</dt>
+          <dt class="text-cafe/60">Comisión Temiporã</dt>
           <dd class="text-cafe">Sin comisión en esta operación</dd>
         </div>
         <div class="flex items-center justify-between gap-3 border-t border-cafe/10 pt-1.5">
@@ -316,7 +316,7 @@ function formatearRecargo(recargo) {
       <div class="flex items-center gap-1.5">
         <h3 class="text-sm font-semibold text-granate">Plan de pagos</h3>
         <BurbujaInfo etiqueta="Cómo se prorratean los montos por hito">
-          La comisión Temipora y el arancel de MercadoPago se prorratean según
+          La comisión Temiporã y el arancel de MercadoPago se prorratean según
           el porcentaje de cada hito. El último hito absorbe el redondeo.
         </BurbujaInfo>
       </div>
@@ -329,7 +329,7 @@ function formatearRecargo(recargo) {
           ?? presupuesto.precioFinalCliente) }},
         no el precio de {{ formatearMoneda(totalMostrado) }}, porque incluye el
         descuento de reactivación del {{ formatearMonto(descuentoPorcentaje) }}%
-        ({{ formatearMoneda(descuentoMostrado) }}), financiado por Temipora.
+        ({{ formatearMoneda(descuentoMostrado) }}), financiado por Temiporã.
         Tu liquidación no cambia.
       </div>
       <ol class="mt-3 space-y-2">

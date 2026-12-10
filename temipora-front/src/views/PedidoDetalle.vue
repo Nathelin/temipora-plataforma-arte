@@ -1156,11 +1156,11 @@ onMounted(async () => {
             <div v-if="!sinComision" class="flex items-center justify-between gap-3">
               <dt class="text-cafe/60">
                 <span class="inline-flex items-center gap-1.5">
-                  Comisión Temipora ({{ pedido.comisionPorcentaje }}%)
+                  Comisión Temiporã ({{ pedido.comisionPorcentaje }}%)
                   <BurbujaInfo
                     v-if="tieneDescuento"
                     tono="descuento"
-                    etiqueta="Descuento financiado por Temipora"
+                    etiqueta="Descuento financiado por Temiporã"
                   >
                     Este cliente aplicó un descuento de reactivación del
                     {{ Number(pedido.descuentoPorcentaje) }}%
@@ -1170,7 +1170,7 @@ onMounted(async () => {
                       pedido.precioFinalClienteMostrado ?? pedido.precioFinalCliente,
                       moneda,
                     ) }}
-                    (descuento financiado por Temipora) y tu liquidación no cambia.
+                    (descuento financiado por Temiporã) y tu liquidación no cambia.
                   </BurbujaInfo>
                 </span>
               </dt>
@@ -1179,7 +1179,7 @@ onMounted(async () => {
               </dd>
             </div>
             <div v-else class="flex items-center justify-between gap-3">
-              <dt class="text-cafe/60">Comisión Temipora</dt>
+              <dt class="text-cafe/60">Comisión Temiporã</dt>
               <dd class="text-cafe">Sin comisión en esta operación</dd>
             </div>
             <div class="flex items-center justify-between gap-3 border-t border-cafe/10 pt-1.5">
@@ -1514,7 +1514,7 @@ onMounted(async () => {
                 <div class="flex items-center gap-1.5">
                   <h2 class="text-xl font-semibold text-granate">Plan de pagos</h2>
                   <BurbujaInfo etiqueta="Cómo se prorratean los montos por hito">
-                    La comisión Temipora y el arancel de MercadoPago se prorratean
+                    La comisión Temiporã y el arancel de MercadoPago se prorratean
                     según el porcentaje de cada hito. El último hito absorbe el
                     redondeo.
                   </BurbujaInfo>
@@ -1541,7 +1541,7 @@ onMounted(async () => {
                 ?? pedido.precioFinal, moneda) }}, porque incluye el descuento de
               reactivación del {{ Number(pedido.descuentoPorcentaje) }}%
               ({{ formatearPrecio(descuentoMostrado, moneda) }}), financiado por
-              Temipora. Tu liquidación no cambia.
+              Temiporã. Tu liquidación no cambia.
             </div>
             <div
               class="mt-3 h-2 overflow-hidden rounded-full bg-rosa/30"
@@ -1752,10 +1752,10 @@ onMounted(async () => {
           >
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span v-if="Number(hito.comisionMonto) > 0">
-                Comisión Temipora: − {{ formatearPrecio(hito.comisionMontoMostrado ?? hito.comisionMonto, moneda) }}
+                Comisión Temiporã: − {{ formatearPrecio(hito.comisionMontoMostrado ?? hito.comisionMonto, moneda) }}
               </span>
               <span v-else-if="tieneDescuento" class="text-cafe/60">
-                Comisión Temipora: la absorbe el descuento
+                Comisión Temiporã: la absorbe el descuento
               </span>
               <span class="text-cafe/60">
                 Tu neto: {{ formatearPrecio(hito.montoNetoMostrado ?? hito.montoNeto, moneda) }}

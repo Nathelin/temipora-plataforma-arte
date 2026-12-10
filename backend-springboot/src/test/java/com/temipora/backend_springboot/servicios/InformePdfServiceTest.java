@@ -30,7 +30,7 @@ class InformePdfServiceTest {
         int paginas = paginas(pdf);
 
         assertThat(texto(pdf))
-            .contains("Temipora")
+            .contains("Temiporã")
             .contains("Informe de ventas")
             .contains("Ventas del período")
             .contains("REFERENCIA")
@@ -43,7 +43,7 @@ class InformePdfServiceTest {
             .contains("Neto percibido")
             .contains("PART. DEL")
             .contains("Ingresó por ventas")
-            .contains("Comisión Temipora")
+            .contains("Comisión Temiporã")
             .contains("Neto para vos")
             .contains("Costo de MercadoPago")
             .contains("Se te pagó")
@@ -63,7 +63,7 @@ class InformePdfServiceTest {
         try {
             assertThat(lector.getInfo().get("Title"))
                 .isEqualTo("Informe de ventas");
-            assertThat(lector.getInfo().get("Author")).isEqualTo("Temipora");
+            assertThat(lector.getInfo().get("Author")).isEqualTo("Temiporã");
         } finally {
             lector.close();
         }

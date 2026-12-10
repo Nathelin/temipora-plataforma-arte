@@ -1,5 +1,6 @@
 package com.temipora.backend_springboot.config;
 
+import java.time.Instant;
 import java.util.Optional;
 
 import org.springframework.security.core.userdetails.UserDetails;
@@ -17,4 +18,10 @@ public interface AccesoUsuarioService {
     UserDetails loadUserForSession(String nombreUsuario) throws UsernameNotFoundException;
 
     Optional<AlcanceSancion> restriccionVigente(String nombreUsuario);
+
+    /**
+     * Indica si una sesión emitida en {@code emitidoEn} sigue siendo válida.
+     * Se invalida cuando la contraseña se restableció después de emitirla.
+     */
+    boolean sesionVigente(String nombreUsuario, Instant emitidoEn);
 }

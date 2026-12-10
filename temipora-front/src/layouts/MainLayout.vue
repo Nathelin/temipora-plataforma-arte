@@ -246,9 +246,9 @@ function irAPerfil() {
           <router-link
             :to="destinoLogo"
             class="group inline-flex items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral/60 focus-visible:ring-offset-4 focus-visible:ring-offset-crema"
-            :aria-label="estaLogueado ? 'Temipora, ir a explorar' : 'Temipora, ir al inicio'"
+            :aria-label="estaLogueado ? 'Temiporã, ir a explorar' : 'Temiporã, ir al inicio'"
           >
-            <BrandLogo solo-nombre />
+            <BrandLogo />
           </router-link>
 
           <nav class="hidden items-center gap-6 lg:flex" aria-label="Navegación principal">
@@ -693,7 +693,7 @@ function irAPerfil() {
 
         <div class="mt-8 md:order-1 md:mt-0 text-center md:text-left">
           <p class="text-xs leading-5 text-inverso-suave/80">
-            &copy; 2026 Temipora. Todos los derechos reservados.
+            &copy; 2026 Temiporã. Todos los derechos reservados.
           </p>
           <p class="text-xs leading-5 text-inverso-suave/80 mt-1">
             Contacto:

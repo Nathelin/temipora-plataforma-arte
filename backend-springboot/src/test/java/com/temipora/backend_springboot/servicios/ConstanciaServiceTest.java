@@ -28,7 +28,7 @@ class ConstanciaServiceTest {
             pedidoConHitosYPagos(), emisor());
 
         assertThat(texto(pdf))
-            .contains("Temipora")
+            .contains("Temiporã")
             .contains("@emisor")
             .contains("Emisor Prueba")
             .contains("Constancia del pedido")
@@ -106,7 +106,7 @@ class ConstanciaServiceTest {
 
         assertThat(texto)
             .contains("Precio del pedido")
-            .contains("Comisión Temipora (5%)")
+            .contains("Comisión Temiporã (5%)")
             .contains("Tu neto")
             .contains(neto);
     }
@@ -130,7 +130,7 @@ class ConstanciaServiceTest {
         assertThat(texto)
             .contains("Total a pagar")
             .doesNotContain("Tu neto")
-            .doesNotContain("Comisión Temipora");
+            .doesNotContain("Comisión Temiporã");
         assertThat(texto)
             .contains("El pedido no tiene hitos de pago registrados.")
             .contains("Todavía no hay entregas registradas.")

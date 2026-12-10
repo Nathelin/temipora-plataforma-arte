@@ -139,6 +139,13 @@ public class Usuario {
     @Column(name = "fecha_baja_voluntaria")
     private LocalDateTime fechaBajaVoluntaria;
 
+    /**
+     * Último cambio de contraseña por recuperación. Se usa para invalidar las
+     * sesiones (JWT) emitidas antes de ese momento.
+     */
+    @Column(name = "contrasenia_actualizada_en")
+    private LocalDateTime contraseniaActualizadaEn;
+
     // TODO: Ver si manejo estadoCuenta con booleano o enum........
 
     public void activar() {

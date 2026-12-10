@@ -24,7 +24,7 @@ public class SmtpEmailService implements EmailService {
     @Value("${temipora.mail.remitente:no-responder@temipora.local}")
     private String remitente;
 
-    @Value("${temipora.mail.remitente-nombre:Temipora}")
+    @Value("${temipora.mail.remitente-nombre:Temiporã}")
     private String remitenteNombre;
 
     public SmtpEmailService(JavaMailSender mailSender) {

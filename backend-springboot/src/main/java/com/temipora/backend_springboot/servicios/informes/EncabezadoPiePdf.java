@@ -67,7 +67,7 @@ final class EncabezadoPiePdf extends PdfPageEventHelper {
         lienzo.setLineWidth(0.6f);
 
         ColumnText.showTextAligned(lienzo, Element.ALIGN_LEFT,
-            new Phrase("Temipora", EstiloPdf.MARCA), izquierda, arriba, 0);
+            new Phrase("Temiporã", EstiloPdf.MARCA), izquierda, arriba, 0);
         ColumnText.showTextAligned(lienzo, Element.ALIGN_RIGHT,
             new Phrase(referencia(tipo, referencia), EstiloPdf.DOCUMENTO),
             derecha, arriba, 0);

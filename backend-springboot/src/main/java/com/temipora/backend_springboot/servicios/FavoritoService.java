@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -16,13 +18,17 @@ import com.temipora.backend_springboot.modelo.ArtistaFavorito;
 import com.temipora.backend_springboot.modelo.ArtistaFavoritoDTO;
 import com.temipora.backend_springboot.modelo.ArtistaFavoritoId;
 import com.temipora.backend_springboot.modelo.ERol;
+import com.temipora.backend_springboot.modelo.EstadoProducto;
 import com.temipora.backend_springboot.modelo.EstadoServicio;
 import com.temipora.backend_springboot.modelo.EstadoSolicitud;
+import com.temipora.backend_springboot.modelo.EstadoVariante;
 import com.temipora.backend_springboot.modelo.ModoRecepcionSolicitud;
 import com.temipora.backend_springboot.modelo.PaginaDTO;
 import com.temipora.backend_springboot.modelo.PerfilArtisticoDTO;
 import com.temipora.backend_springboot.modelo.Producto;
+import com.temipora.backend_springboot.modelo.ProductoCatalogoDTO;
 import com.temipora.backend_springboot.modelo.ProductoFavorito;
+import com.temipora.backend_springboot.modelo.ProductoFavoritoDTO;
 import com.temipora.backend_springboot.modelo.ProductoFavoritoId;
 import com.temipora.backend_springboot.modelo.Servicio;
 import com.temipora.backend_springboot.modelo.ServicioDTO;
@@ -54,6 +60,7 @@ public class FavoritoService {
     private final UsuarioRepository usuarioRepository;
     private final PerfilArtisticoService perfilArtisticoService;
     private final ServicioService servicioService;
+    private final ProductoCatalogoService productoCatalogoService;
 
     public FavoritoService(
             ArtistaFavoritoRepository artistaFavoritoRepository,
@@ -63,7 +70,8 @@ public class FavoritoService {
             ProductoRepository productoRepository,
             UsuarioRepository usuarioRepository,
             PerfilArtisticoService perfilArtisticoService,
-            ServicioService servicioService) {
+            ServicioService servicioService,
+            ProductoCatalogoService productoCatalogoService) {
         this.artistaFavoritoRepository = artistaFavoritoRepository;
         this.servicioFavoritoRepository = servicioFavoritoRepository;
         this.productoFavoritoRepository = productoFavoritoRepository;
@@ -72,6 +80,7 @@ public class FavoritoService {
         this.usuarioRepository = usuarioRepository;
         this.perfilArtisticoService = perfilArtisticoService;
         this.servicioService = servicioService;
+        this.productoCatalogoService = productoCatalogoService;
     }
 
     // ------------------------------------------------------------------
@@ -204,6 +213,47 @@ public class FavoritoService {
     public List<Long> listarIdsServicios(String nombreUsuario) {
         Usuario usuario = obtenerUsuario(nombreUsuario);
         return servicioFavoritoRepository.findIdsServicioByUsuario(usuario.getIdUsuario());
+    }
+
+    @Transactional(readOnly = true)
+    public PaginaDTO<ProductoFavoritoDTO> listarProductos(
+            String nombreUsuario,
+            int pagina,
+            int tamanio,
+            String q,
+            String orden,
+            String estado) {
+        Usuario usuario = obtenerUsuario(nombreUsuario);
+        Page<ProductoFavorito> paginaFavoritos = productoFavoritoRepository.buscar(
+            usuario.getIdUsuario(),
+            patronBusqueda(q),
+            normalizarEstadoProducto(estado),
+            EstadoProducto.DISPONIBLE,
+            EstadoVariante.DISPONIBLE,
+            pageRequest(pagina, tamanio, ordenProductos(orden)));
+
+        if (paginaFavoritos.getContent().isEmpty()) {
+            return paginar(paginaFavoritos, List.of());
+        }
+
+        List<Producto> productos = paginaFavoritos.getContent().stream()
+            .map(ProductoFavorito::getProducto)
+            .toList();
+
+        Map<Long, ProductoCatalogoDTO> productosDTO =
+            productoCatalogoService
+                .convertirParaCatalogo(productos, usuario.getIdUsuario())
+                .stream()
+                .collect(Collectors.toMap(
+                    ProductoCatalogoDTO::getIdProducto, Function.identity()));
+
+        List<ProductoFavoritoDTO> contenido = paginaFavoritos.getContent().stream()
+            .map(favorito -> ProductoFavoritoDTO.desde(
+                favorito,
+                productosDTO.get(favorito.getId().getIdProducto())))
+            .toList();
+
+        return paginar(paginaFavoritos, contenido);
     }
 
     @Transactional
@@ -344,7 +394,31 @@ public class FavoritoService {
         throw new IllegalArgumentException("Orden inválido: " + orden);
     }
 
+    private Sort ordenProductos(String orden) {
+        if (orden == null || orden.isBlank() || "recientes".equalsIgnoreCase(orden)) {
+            return Sort.by(Sort.Direction.DESC, "fechaAgregado");
+        }
+        if ("alfabetico".equalsIgnoreCase(orden) || "a-z".equalsIgnoreCase(orden)) {
+            return Sort.by(Sort.Direction.ASC, "producto.titulo");
+        }
+        throw new IllegalArgumentException("Orden inválido: " + orden);
+    }
+
     private String normalizarEstado(String estado) {
+        if (estado == null || estado.isBlank() || "todos".equalsIgnoreCase(estado)) {
+            return null;
+        }
+        if ("disponibles".equalsIgnoreCase(estado)) {
+            return "DISPONIBLE";
+        }
+        if ("no-disponibles".equalsIgnoreCase(estado)
+                || "no_disponibles".equalsIgnoreCase(estado)) {
+            return "NO_DISPONIBLE";
+        }
+        throw new IllegalArgumentException("Estado inválido: " + estado);
+    }
+
+    private String normalizarEstadoProducto(String estado) {
         if (estado == null || estado.isBlank() || "todos".equalsIgnoreCase(estado)) {
             return null;
         }

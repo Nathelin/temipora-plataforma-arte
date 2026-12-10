@@ -6,7 +6,7 @@ import SelectorTema from '../components/SelectorTema.vue'
   <div class="bg-blanco rounded-3xl shadow-xl shadow-rosa/40 p-6 sm:p-8">
     <h2 class="text-lg font-bold text-granate">Apariencia</h2>
     <p class="mt-1 text-sm text-cafe/70">
-      Elegí cómo querés ver Temipora. La preferencia se guarda en este navegador.
+      Elegí cómo querés ver Temiporã. La preferencia se guarda en este navegador.
     </p>
 
     <div class="mt-5 max-w-xl">

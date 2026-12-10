@@ -72,7 +72,7 @@ watch(() => props.codigo, cargar)
       class="rounded-2xl border border-borde/70 bg-superficie p-6 shadow-sm sm:p-10"
     >
       <header>
-        <div class="font-display text-base font-bold text-granate">Temipora</div>
+        <div class="font-display text-base font-bold text-granate">Temiporã</div>
         <div class="mt-1 text-xs text-cafe/60">
           Términos aceptados
           <span v-if="datos.codigo">· {{ datos.codigo }}</span>

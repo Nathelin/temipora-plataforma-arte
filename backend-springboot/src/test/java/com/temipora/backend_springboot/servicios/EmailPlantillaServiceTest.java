@@ -56,7 +56,7 @@ class EmailPlantillaServiceTest {
             .contains("http://localhost:8080/uploads/portada.png")
             .contains("http://localhost:5173/ofertas/token?oferta=7")
             .contains("http://localhost:8080/api/emails/baja/token-baja")
-            .contains("Tenés ofertas con descuento esperándote en Temipora.");
+            .contains("Tenés ofertas con descuento esperándote en Temiporã.");
     }
 
     @Test
@@ -78,6 +78,29 @@ class EmailPlantillaServiceTest {
         assertThat(html)
             .contains(">I<")
             .doesNotContain("uploads/undefined");
+    }
+
+    @Test
+    void reactivacion_resaltaLosMotivosDeLaRecomendacion() {
+        OfertaEmail oferta = new OfertaEmail(
+            9L,
+            "Retrato en acuarela",
+            "artista_uno",
+            null,
+            "1200.00",
+            "ARS",
+            new BigDecimal("10.00"),
+            "Artista que seguís",
+            List.of("Artista que seguís", "Buenas reseñas: 4.8", "Estilo: Anime"),
+            "http://localhost:5173/ofertas/token?oferta=9");
+
+        String html = service.reactivacion(
+            "Ana", List.of(oferta), "token-baja");
+
+        assertThat(html)
+            .doesNotContain("Por qué te la recomendamos")
+            .contains("Artista que seguís · Buenas reseñas: 4.8")
+            .doesNotContain("Estilo: Anime");
     }
 
     @Test
@@ -127,5 +150,25 @@ class EmailPlantillaServiceTest {
 
         assertThat(html)
             .contains("No pudimos procesar la baja");
+    }
+
+    @Test
+    void recuperacionContrasenia_armaElEnlaceDeUnSoloUso() {
+        String html = service.recuperacionContrasenia(
+            "Ana & Cía", "token-seguro", 45);
+
+        assertThat(html)
+            .contains("Ana &amp; Cía")
+            .contains("http://localhost:5173/restablecer-contrasenia?token=token-seguro")
+            .contains("45");
+    }
+
+    @Test
+    void contraseniaActualizada_avisaDelCambio() {
+        String html = service.contraseniaActualizada("Ana & Cía");
+
+        assertThat(html)
+            .contains("Tu contraseña se actualizó")
+            .contains("Ana &amp; Cía");
     }
 }

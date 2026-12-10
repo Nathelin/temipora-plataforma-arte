@@ -151,7 +151,7 @@ onBeforeUnmount(() => {
 
     <div
       v-if="abierto"
-      class="absolute right-0 z-50 mt-3 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-rosa/50 bg-blanco shadow-[0_18px_40px_rgba(74,29,46,0.18)]"
+      class="fixed left-4 right-4 top-16 z-50 mx-auto w-[calc(100vw-2rem)] max-w-96 overflow-hidden rounded-3xl border border-rosa/50 bg-blanco shadow-[0_18px_40px_rgba(74,29,46,0.18)] lg:absolute lg:left-auto lg:right-0 lg:top-auto lg:mx-0 lg:mt-3 lg:w-[min(24rem,calc(100vw-2rem))]"
     >
       <div class="flex items-center justify-between gap-3 border-b border-rosa/40 px-4 py-3">
         <div>
@@ -193,7 +193,7 @@ onBeforeUnmount(() => {
         </p>
       </div>
 
-      <ul v-else class="max-h-96 divide-y divide-rosa/30 overflow-y-auto">
+      <ul v-else class="max-h-[min(24rem,calc(100dvh-12rem))] divide-y divide-rosa/30 overflow-y-auto">
         <li v-for="notificacion in recientes" :key="notificacion.idNotificacionUsuario">
           <button
             type="button"
@@ -213,14 +213,14 @@ onBeforeUnmount(() => {
 
             <span class="min-w-0 flex-1">
               <span class="flex items-start justify-between gap-2">
-                <span class="text-sm font-semibold text-granate">{{ notificacion.nombre }}</span>
+                <span class="min-w-0 break-words text-sm font-semibold text-granate">{{ notificacion.nombre }}</span>
                 <span
                   v-if="!notificacion.leida"
                   class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-coral"
                   aria-label="Sin leer"
                 ></span>
               </span>
-              <span class="mt-0.5 block text-xs leading-relaxed text-cafe/75">
+              <span class="mt-0.5 block break-words text-xs leading-relaxed text-cafe/75">
                 {{ notificacion.descripcion }}
               </span>
               <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-cafe/50">

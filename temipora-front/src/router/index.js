@@ -33,12 +33,16 @@ const AuditoriaAdmin = () => import('../components/AuditoriaAdmin.vue')
 const ReseniasReportadasAdmin = () => import('../components/ReseniasReportadasAdmin.vue')
 const HistorialReportesAdmin = () => import('../components/HistorialReportesAdmin.vue')
 const Registro = () => import('../components/Registro.vue')
+const RecuperarContrasenia = () => import('../components/RecuperarContrasenia.vue')
+const RestablecerContrasenia = () => import('../components/RestablecerContrasenia.vue')
 const TOS = () => import('../components/TOS.vue')
 const AdminLayout = () => import('../layouts/AdminLayout.vue')
 const ConfiguracionLayout = () => import('../layouts/ConfiguracionLayout.vue')
 const ArtistLayout = () => import('../layouts/ArtistLayout.vue')
 const ClientLayout = () => import('../layouts/ClientLayout.vue')
 const Inicio = () => import('../views/Inicio.vue')
+const SobreNosotros = () => import('../views/SobreNosotros.vue')
+const Contacto = () => import('../views/Contacto.vue')
 const Explorar = () => import('../views/Explorar.vue')
 const AdminResumen = () => import('../views/AdminResumen.vue')
 const AdminInformeVentas = () => import('../views/AdminInformeVentas.vue')
@@ -49,6 +53,7 @@ const Perfil = () => import('../views/Perfil.vue')
 const Favoritos = () => import('../views/Favoritos.vue')
 const FavoritosArtistas = () => import('../views/FavoritosArtistas.vue')
 const FavoritosServicios = () => import('../views/FavoritosServicios.vue')
+const FavoritosProductos = () => import('../views/FavoritosProductos.vue')
 const Servicios = () => import('../views/Servicios.vue')
 const ServicioDetalle = () => import('../views/ServicioDetalle.vue')
 const AlternativasServicio = () => import('../views/AlternativasServicio.vue')
@@ -106,7 +111,7 @@ const routes = [
       { path: '', 
         name: 'inicio', 
         component: Inicio,
-        meta: { title: 'Temipora - inicio' }  },
+        meta: { title: 'Temiporã - inicio' }  },
       { path: 'explorar', name: 'explorar', component: Explorar,
         meta: { title: 'Explorar' }
       },
@@ -206,6 +211,12 @@ const routes = [
         name: 'favoritos-servicios',
         component: FavoritosServicios,
         meta: { title: 'Servicios favoritos', requiresAuth: true },
+      },
+      {
+        path: 'favoritos/productos',
+        name: 'favoritos-productos',
+        component: FavoritosProductos,
+        meta: { title: 'Productos favoritos', requiresAuth: true },
       },
       {
         path: 'notificaciones',
@@ -373,8 +384,18 @@ const routes = [
           { path: 'cobros', redirect: { name: 'configuracion-pagos-y-cobros' } },
         ],
       },
-      { path: 'about', redirect: '/' },
-      { path: 'contacto', redirect: '/' },
+      {
+        path: 'about',
+        name: 'sobre-nosotros',
+        component: SobreNosotros,
+        meta: { title: 'Sobre Temiporã' },
+      },
+      {
+        path: 'contacto',
+        name: 'contacto',
+        component: Contacto,
+        meta: { title: 'Contacto' },
+      },
     ],
   },
   {
@@ -536,7 +557,7 @@ const routes = [
         path: 'ajustes/comisiones',
         name: 'comisiones-admin',
         component: ComisionAdmin,
-        meta: { title: 'Comisión Temipora' },
+        meta: { title: 'Comisión Temiporã' },
       },
       {
         path: 'campanas/promociones',
@@ -608,6 +629,8 @@ const routes = [
   },
   { path: '/login', name: 'login', component: Login, meta: { title: 'Iniciar sesión' } },
   { path: '/registrarse', name: 'registrarse', component: Registro, meta: { title: 'Regístrate' } },
+  { path: '/recuperar-contrasenia', name: 'recuperar-contrasenia', component: RecuperarContrasenia, meta: { title: 'Recuperar contraseña' } },
+  { path: '/restablecer-contrasenia', name: 'restablecer-contrasenia', component: RestablecerContrasenia, meta: { title: 'Nueva contraseña' } },
   { path: '/terminos', name: 'terminos', component: TOS, meta: { title: 'Términos de uso y servicio' }},
 ]
 
@@ -616,6 +639,26 @@ const router = createRouter({
   routes,
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition
+    if (to.hash) {
+      const id = decodeURIComponent(to.hash.slice(1))
+      return new Promise((resolve) => {
+        let intentos = 0
+        const buscar = () => {
+          const el = document.getElementById(id)
+          if (el) {
+            resolve({ el, top: 96 })
+            return
+          }
+          if (intentos >= 20) {
+            resolve({ top: 0 })
+            return
+          }
+          intentos += 1
+          setTimeout(buscar, 50)
+        }
+        buscar()
+      })
+    }
     if (to.path !== from.path) return { top: 0 }
     return false
   },
@@ -683,7 +726,7 @@ router.beforeEach((to, from, next) => {
   } else if (routeTitle) {
     document.title = routeTitle;
   } else {
-    document.title = 'Temipora';
+    document.title = 'Temiporã';
   }
 
   if (to.matched.some((r) => r.meta.requiresAuth) && !token && !tieneEnlace) {
@@ -692,7 +735,9 @@ router.beforeEach((to, from, next) => {
   }
 
   if (localStorage.getItem('restringido') === '1'
-      && to.name !== 'cuenta-restringida') {
+      && to.name !== 'cuenta-restringida'
+      && to.name !== 'recuperar-contrasenia'
+      && to.name !== 'restablecer-contrasenia') {
     next({ name: 'cuenta-restringida' })
     return
   }

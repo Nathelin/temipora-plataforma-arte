@@ -87,7 +87,7 @@ public class UsuarioService {
         if (!EdadCalculadora.esMayorDeEdad(dto.getFechaNacimiento(), LocalDate.now())) {
             throw new IllegalArgumentException(
                 "Tenés que tener al menos " + EdadCalculadora.EDAD_MINIMA
-                    + " años para crear una cuenta en Temipora.");
+                    + " años para crear una cuenta en Temiporã.");
         }
 
         String correo = dto.getCorreo().trim();

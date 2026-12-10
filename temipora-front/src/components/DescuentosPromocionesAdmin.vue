@@ -90,7 +90,7 @@ const tarjetas = computed(() => {
     {
       etiqueta: 'Descuento financiado',
       valor: formatearPrecio(r.descuentoTotal, moneda.value),
-      detalle: 'Lo absorbe Temipora; el artista cobra su neto.',
+      detalle: 'Lo absorbe Temiporã; el artista cobra su neto.',
     },
     {
       etiqueta: 'Ticket promedio',

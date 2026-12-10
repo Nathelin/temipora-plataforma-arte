@@ -30,9 +30,17 @@ import com.temipora.backend_springboot.modelo.ArtistaFavorito;
 import com.temipora.backend_springboot.modelo.ArtistaFavoritoDTO;
 import com.temipora.backend_springboot.modelo.ArtistaFavoritoId;
 import com.temipora.backend_springboot.modelo.ERol;
+import com.temipora.backend_springboot.modelo.EstadoProducto;
 import com.temipora.backend_springboot.modelo.EstadoServicio;
+import com.temipora.backend_springboot.modelo.EstadoVariante;
 import com.temipora.backend_springboot.modelo.PaginaDTO;
 import com.temipora.backend_springboot.modelo.PerfilArtisticoDTO;
+import com.temipora.backend_springboot.modelo.Producto;
+import com.temipora.backend_springboot.modelo.ProductoCatalogoDTO;
+import com.temipora.backend_springboot.modelo.ProductoFavorito;
+import com.temipora.backend_springboot.modelo.ProductoFavoritoDTO;
+import com.temipora.backend_springboot.modelo.ProductoFavoritoId;
+import com.temipora.backend_springboot.modelo.ProductoVariante;
 import com.temipora.backend_springboot.modelo.Rol;
 import com.temipora.backend_springboot.modelo.Servicio;
 import com.temipora.backend_springboot.modelo.ServicioDTO;
@@ -41,6 +49,8 @@ import com.temipora.backend_springboot.modelo.ServicioFavoritoDTO;
 import com.temipora.backend_springboot.modelo.ServicioFavoritoId;
 import com.temipora.backend_springboot.modelo.Usuario;
 import com.temipora.backend_springboot.repositorios.ArtistaFavoritoRepository;
+import com.temipora.backend_springboot.repositorios.ProductoFavoritoRepository;
+import com.temipora.backend_springboot.repositorios.ProductoRepository;
 import com.temipora.backend_springboot.repositorios.ServicioFavoritoRepository;
 import com.temipora.backend_springboot.repositorios.ServicioRepository;
 import com.temipora.backend_springboot.repositorios.UsuarioRepository;
@@ -55,7 +65,13 @@ class FavoritoServiceTest {
     private ServicioFavoritoRepository servicioFavoritoRepository;
 
     @Mock
+    private ProductoFavoritoRepository productoFavoritoRepository;
+
+    @Mock
     private ServicioRepository servicioRepository;
+
+    @Mock
+    private ProductoRepository productoRepository;
 
     @Mock
     private UsuarioRepository usuarioRepository;
@@ -65,6 +81,9 @@ class FavoritoServiceTest {
 
     @Mock
     private ServicioService servicioService;
+
+    @Mock
+    private ProductoCatalogoService productoCatalogoService;
 
     @InjectMocks
     private FavoritoService favoritoService;
@@ -661,6 +680,132 @@ class FavoritoServiceTest {
     }
 
     // ---------------------------------------------------------------
+    // listarProductos
+    // ---------------------------------------------------------------
+
+    @Test
+    void listarProductos_mapeaFavoritosDisponibles() {
+        Usuario cliente = usuario(1L, "cliente", ERol.CLIENTE, true);
+        Usuario artista = usuario(2L, "artista", ERol.ARTISTA, true);
+        Producto producto = producto(9L, artista, EstadoProducto.DISPONIBLE, true);
+        ProductoFavorito favorito = productoFavorito(
+            cliente, producto, LocalDateTime.now());
+
+        when(usuarioRepository.findByNombreUsuarioIgnoreCase("cliente"))
+            .thenReturn(Optional.of(cliente));
+        when(productoFavoritoRepository.buscar(
+                eq(1L), isNull(), isNull(), eq(EstadoProducto.DISPONIBLE),
+                eq(EstadoVariante.DISPONIBLE), any(Pageable.class)))
+            .thenReturn(new PageImpl<>(List.of(favorito), PageRequest.of(0, 12), 1));
+        when(productoCatalogoService.convertirParaCatalogo(List.of(producto), 1L))
+            .thenReturn(List.of(productoCatalogoDto(9L, "Obra original")));
+
+        PaginaDTO<ProductoFavoritoDTO> resultado = favoritoService.listarProductos(
+            "cliente", 0, 12, null, "recientes", "todos");
+
+        assertThat(resultado.getContenido()).hasSize(1);
+        assertThat(resultado.getTotalElementos()).isEqualTo(1);
+        assertThat(resultado.getContenido().get(0).getIdProducto()).isEqualTo(9L);
+        assertThat(resultado.getContenido().get(0).isDisponible()).isTrue();
+        assertThat(resultado.getContenido().get(0).isArtistaActivo()).isTrue();
+        assertThat(resultado.getContenido().get(0).getEstado())
+            .isEqualTo(EstadoProducto.DISPONIBLE);
+        assertThat(resultado.getContenido().get(0).getProducto().getTitulo())
+            .isEqualTo("Obra original");
+    }
+
+    @Test
+    void listarProductos_pausadoOsinStock_marcaNoDisponible() {
+        Usuario cliente = usuario(1L, "cliente", ERol.CLIENTE, true);
+        Usuario artista = usuario(2L, "artista", ERol.ARTISTA, true);
+        Producto pausado = producto(9L, artista, EstadoProducto.PAUSADO, true);
+        Producto sinStock = producto(10L, artista, EstadoProducto.DISPONIBLE, false);
+        ProductoFavorito favoritoPausado = productoFavorito(
+            cliente, pausado, LocalDateTime.now());
+        ProductoFavorito favoritoSinStock = productoFavorito(
+            cliente, sinStock, LocalDateTime.now());
+
+        when(usuarioRepository.findByNombreUsuarioIgnoreCase("cliente"))
+            .thenReturn(Optional.of(cliente));
+        when(productoFavoritoRepository.buscar(
+                eq(1L), isNull(), isNull(), eq(EstadoProducto.DISPONIBLE),
+                eq(EstadoVariante.DISPONIBLE), any(Pageable.class)))
+            .thenReturn(new PageImpl<>(
+                List.of(favoritoPausado, favoritoSinStock),
+                PageRequest.of(0, 12), 2));
+        when(productoCatalogoService.convertirParaCatalogo(
+                List.of(pausado, sinStock), 1L))
+            .thenReturn(List.of(
+                productoCatalogoDto(9L, "Pausada"),
+                productoCatalogoDto(10L, "Sin stock")));
+
+        PaginaDTO<ProductoFavoritoDTO> resultado = favoritoService.listarProductos(
+            "cliente", 0, 12, null, "recientes", "todos");
+
+        assertThat(resultado.getContenido()).hasSize(2);
+        assertThat(resultado.getContenido()).allMatch(favorito -> !favorito.isDisponible());
+    }
+
+    @Test
+    void listarProductos_conBusquedaYEstado_pasaFiltrosNormalizados() {
+        Usuario cliente = usuario(1L, "cliente", ERol.CLIENTE, true);
+
+        when(usuarioRepository.findByNombreUsuarioIgnoreCase("cliente"))
+            .thenReturn(Optional.of(cliente));
+        when(productoFavoritoRepository.buscar(
+                eq(1L), eq("%retrato%"), eq("DISPONIBLE"),
+                eq(EstadoProducto.DISPONIBLE), eq(EstadoVariante.DISPONIBLE),
+                any(Pageable.class)))
+            .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 12), 0));
+
+        PaginaDTO<ProductoFavoritoDTO> resultado = favoritoService.listarProductos(
+            "cliente", 0, 12, "  Retrato  ", "recientes", "disponibles");
+
+        assertThat(resultado.getContenido()).isEmpty();
+        assertThat(resultado.getTotalElementos()).isZero();
+        verify(productoCatalogoService, never()).convertirParaCatalogo(any(), any());
+    }
+
+    @Test
+    void listarProductos_estadoInvalido_lanzaError() {
+        Usuario cliente = usuario(1L, "cliente", ERol.CLIENTE, true);
+
+        when(usuarioRepository.findByNombreUsuarioIgnoreCase("cliente"))
+            .thenReturn(Optional.of(cliente));
+
+        assertThatThrownBy(() -> favoritoService.listarProductos(
+                "cliente", 0, 12, null, "recientes", "borradores"))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("borradores");
+
+        verify(productoFavoritoRepository, never()).buscar(
+            any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void listarProductos_ordenAlfabetico_ordenaPorTitulo() {
+        Usuario cliente = usuario(1L, "cliente", ERol.CLIENTE, true);
+
+        when(usuarioRepository.findByNombreUsuarioIgnoreCase("cliente"))
+            .thenReturn(Optional.of(cliente));
+        when(productoFavoritoRepository.buscar(
+                eq(1L), isNull(), isNull(), eq(EstadoProducto.DISPONIBLE),
+                eq(EstadoVariante.DISPONIBLE), any(Pageable.class)))
+            .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 12), 0));
+
+        favoritoService.listarProductos(
+            "cliente", 0, 12, null, "alfabetico", "todos");
+
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(productoFavoritoRepository).buscar(
+            eq(1L), isNull(), isNull(), eq(EstadoProducto.DISPONIBLE),
+            eq(EstadoVariante.DISPONIBLE), captor.capture());
+        Sort.Order orden = captor.getValue().getSort().getOrderFor("producto.titulo");
+        assertThat(orden).isNotNull();
+        assertThat(orden.getDirection()).isEqualTo(Sort.Direction.ASC);
+    }
+
+    // ---------------------------------------------------------------
     // helpers
     // ---------------------------------------------------------------
 
@@ -684,6 +829,42 @@ class FavoritoServiceTest {
         favorito.setArtista(artista);
         favorito.setFechaAgregado(fecha);
         return favorito;
+    }
+
+    private Producto producto(
+            Long id, Usuario artista, EstadoProducto estado, boolean conStock) {
+        Producto producto = new Producto();
+        producto.setIdProducto(id);
+        producto.setArtista(artista);
+        producto.setEstado(estado);
+        producto.setTitulo("Obra original");
+
+        ProductoVariante variante = new ProductoVariante();
+        variante.setNombre("Original");
+        variante.setEstado(EstadoVariante.DISPONIBLE);
+        variante.setStockDisponible(conStock ? 1 : 0);
+        variante.setOrden(0);
+        producto.agregarVariante(variante);
+        return producto;
+    }
+
+    private ProductoFavorito productoFavorito(
+            Usuario usuario, Producto producto, LocalDateTime fecha) {
+        ProductoFavorito favorito = new ProductoFavorito();
+        favorito.setId(new ProductoFavoritoId(
+            usuario.getIdUsuario(), producto.getIdProducto()));
+        favorito.setUsuario(usuario);
+        favorito.setProducto(producto);
+        favorito.setFechaAgregado(fecha);
+        return favorito;
+    }
+
+    private ProductoCatalogoDTO productoCatalogoDto(Long id, String titulo) {
+        return ProductoCatalogoDTO.builder()
+            .idProducto(id)
+            .titulo(titulo)
+            .nombreArtista("artista")
+            .build();
     }
 
     private Servicio servicio(Long id, Usuario artista, EstadoServicio estado) {

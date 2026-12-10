@@ -171,7 +171,7 @@ watch(() => props.codigo, cargar)
       <!-- Encabezado -->
       <header>
         <div class="min-w-0">
-          <div class="font-display text-base font-bold text-granate">Temipora</div>
+          <div class="font-display text-base font-bold text-granate">Temiporã</div>
           <div class="mt-1 text-xs text-cafe/60">
             Certificado de procedencia
             <span v-if="certificado.codigoCertificado">· N.º {{ certificado.codigoCertificado }}</span>
@@ -236,7 +236,7 @@ watch(() => props.codigo, cargar)
             Sin imagen
           </div>
           <figcaption class="mt-2.5 text-xs text-cafe/50">
-            Imagen de la pieza registrada en Temipora.
+            Imagen de la pieza registrada en Temiporã.
           </figcaption>
         </figure>
 

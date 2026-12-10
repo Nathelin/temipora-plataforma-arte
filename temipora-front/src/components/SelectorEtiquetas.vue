@@ -18,6 +18,8 @@ const indiceActivo = ref(-1)
 
 const categorias = ref([])
 const categoriasCargadas = ref(false)
+const cargandoCategorias = ref(false)
+const errorCategorias = ref('')
 const modalPropuestaAbierto = ref(false)
 const proponiendo = ref(false)
 const errorPropuesta = ref('')
@@ -26,6 +28,8 @@ const propNombre = ref('')
 const propDescripcion = ref('')
 const propObservaciones = ref('')
 const propIdCategoria = ref('')
+const explorando = ref(false)
+const categoriaActiva = ref('')
 
 onMounted(cargarDisponibles)
 
@@ -54,11 +58,60 @@ const sugerencias = computed(() => {
     .slice(0, 8)
 })
 
+const conteosPorCategoria = computed(() => {
+  const conteos = new Map()
+  for (const etiqueta of disponibles.value) {
+    const id = String(etiqueta.idCategoria)
+    conteos.set(id, (conteos.get(id) || 0) + 1)
+  }
+  return conteos
+})
+
+const etiquetasExploradas = computed(() => {
+  const texto = busqueda.value.trim().toLowerCase()
+  const ids = new Set(seleccionadas.value.map(e => e.idEtiqueta))
+  return disponibles.value
+    .filter(e => !ids.has(e.idEtiqueta))
+    .filter(e => !categoriaActiva.value || String(e.idCategoria) === categoriaActiva.value)
+    .filter(e => !texto || e.nombre.toLowerCase().includes(texto))
+})
+
+const opcionesVisibles = computed(() =>
+  explorando.value ? etiquetasExploradas.value : sugerencias.value,
+)
+
+const categoriaSeleccionada = computed(() =>
+  categorias.value.find(c => String(c.idCategoriaEtiqueta) === categoriaActiva.value) || null,
+)
+
+let promesaCategorias = null
+
+async function cargarCategorias() {
+  if (categoriasCargadas.value) return
+  if (promesaCategorias) return promesaCategorias
+
+  cargandoCategorias.value = true
+  errorCategorias.value = ''
+  promesaCategorias = (async () => {
+    try {
+      const res = await api.get('/etiquetas/categorias')
+      categorias.value = res.data
+      categoriasCargadas.value = true
+    } catch {
+      errorCategorias.value = 'No se pudieron cargar las categorías.'
+    } finally {
+      cargandoCategorias.value = false
+      promesaCategorias = null
+    }
+  })()
+  return promesaCategorias
+}
+
 watch(busqueda, () => {
   indiceActivo.value = -1
 })
 
-watch(sugerencias, (lista) => {
+watch(opcionesVisibles, (lista) => {
   if (!lista.length) {
     indiceActivo.value = -1
   } else if (indiceActivo.value >= lista.length) {
@@ -67,7 +120,7 @@ watch(sugerencias, (lista) => {
 })
 
 function moverActivo(delta) {
-  const total = sugerencias.value.length
+  const total = opcionesVisibles.value.length
   if (!total) return
   desplegado.value = true
   if (indiceActivo.value === -1) {
@@ -87,10 +140,10 @@ function onKeydown(event) {
     moverActivo(-1)
   } else if (event.key === 'Enter') {
     event.preventDefault()
-    if (indiceActivo.value >= 0 && sugerencias.value[indiceActivo.value]) {
-      agregar(sugerencias.value[indiceActivo.value])
-    } else if (sugerencias.value.length) {
-      agregar(sugerencias.value[0])
+    if (indiceActivo.value >= 0 && opcionesVisibles.value[indiceActivo.value]) {
+      agregar(opcionesVisibles.value[indiceActivo.value])
+    } else if (opcionesVisibles.value.length) {
+      agregar(opcionesVisibles.value[0])
     }
   } else if (event.key === 'Escape') {
     desplegado.value = false
@@ -110,6 +163,32 @@ function quitar(idEtiqueta) {
   exitoPropuesta.value = ''
 }
 
+function explorarCatalogo() {
+  if (explorando.value) {
+    explorando.value = false
+    categoriaActiva.value = ''
+    indiceActivo.value = -1
+    desplegado.value = true
+    return
+  }
+  abrirExploracion()
+}
+
+function abrirExploracion() {
+  explorando.value = true
+  categoriaActiva.value = ''
+  indiceActivo.value = -1
+  desplegado.value = true
+  cargarCategorias()
+}
+
+function cerrarSiSaleDelSelector(event) {
+  if (!event.currentTarget.contains(event.relatedTarget)) {
+    desplegado.value = false
+    indiceActivo.value = -1
+  }
+}
+
 async function abrirPropuesta() {
   propNombre.value = busqueda.value.trim()
   propDescripcion.value = ''
@@ -120,15 +199,8 @@ async function abrirPropuesta() {
   desplegado.value = false
   modalPropuestaAbierto.value = true
 
-  if (!categoriasCargadas.value) {
-    try {
-      const res = await api.get('/etiquetas/categorias')
-      categorias.value = res.data
-      categoriasCargadas.value = true
-    } catch {
-      errorPropuesta.value = 'No se pudieron cargar las categorías.'
-    }
-  }
+  await cargarCategorias()
+  if (errorCategorias.value) errorPropuesta.value = errorCategorias.value
 }
 
 function cerrarPropuesta() {
@@ -203,7 +275,7 @@ async function proponerEtiqueta() {
       </span>
     </div>
 
-    <div class="relative">
+    <div class="relative" @focusout="cerrarSiSaleDelSelector">
       <input
         v-model="busqueda"
         type="text"
@@ -211,14 +283,62 @@ async function proponerEtiqueta() {
         :placeholder="lleno ? 'Máximo de etiquetas alcanzado' : 'Buscar etiqueta...'"
         class="pl-4 pr-4 block w-full rounded-lg border-0 py-2.5 text-base text-cafe shadow-sm ring-1 ring-inset ring-rosa focus:ring-2 focus:ring-inset focus:ring-coral focus:outline-none disabled:opacity-60"
         @focus="desplegado = true"
-        @blur="desplegado = false"
         @keydown="onKeydown"
       />
-      <ul
+      <div
         v-if="desplegado && !lleno"
-        class="absolute z-10 mt-1 w-full bg-blanco border border-rosa rounded-lg shadow-lg max-h-48 overflow-y-auto"
+        class="absolute z-10 mt-1 w-full bg-blanco border border-rosa rounded-lg shadow-lg"
       >
-        <li v-for="(e, i) in sugerencias" :key="e.idEtiqueta">
+        <div class="flex items-center justify-between gap-3 border-b border-rosa/60 px-3 py-2">
+          <button
+            type="button"
+            class="text-left text-xs font-medium text-granate hover:text-coral"
+            :aria-expanded="explorando"
+            @mousedown.prevent
+            @click="explorarCatalogo"
+          >
+            {{ explorando ? 'Volver a sugerencias' : 'Explorar todo el catálogo' }}
+          </button>
+          <span v-if="explorando" class="text-xs text-cafe/50">
+            {{ etiquetasExploradas.length }} {{ etiquetasExploradas.length === 1 ? 'etiqueta' : 'etiquetas' }}
+          </span>
+        </div>
+
+        <div v-if="explorando" class="border-b border-rosa/60 px-3 py-2">
+          <p v-if="categoriaSeleccionada?.descripcion" class="mb-2 text-xs text-cafe/70">
+            {{ categoriaSeleccionada.descripcion }}
+          </p>
+          <div class="flex gap-2 overflow-x-auto pb-1" aria-label="Filtrar por categoría">
+            <button
+              type="button"
+              class="shrink-0 rounded-full border px-3 py-1 text-xs transition"
+              :class="categoriaActiva === '' ? 'border-coral bg-coral/10 text-granate' : 'border-rosa text-cafe hover:bg-rosa/20'"
+              :aria-pressed="categoriaActiva === ''"
+              @mousedown.prevent
+              @click="categoriaActiva = ''"
+            >
+              Todas <span class="text-cafe/60">({{ disponibles.length }})</span>
+            </button>
+            <button
+              v-for="categoria in categorias"
+              :key="categoria.idCategoriaEtiqueta"
+              type="button"
+              class="shrink-0 rounded-full border px-3 py-1 text-xs transition"
+              :class="categoriaActiva === String(categoria.idCategoriaEtiqueta) ? 'border-coral bg-coral/10 text-granate' : 'border-rosa text-cafe hover:bg-rosa/20'"
+              :aria-pressed="categoriaActiva === String(categoria.idCategoriaEtiqueta)"
+              @mousedown.prevent
+              @click="categoriaActiva = String(categoria.idCategoriaEtiqueta)"
+            >
+              {{ categoria.nombre }}
+              <span class="text-cafe/60">({{ conteosPorCategoria.get(String(categoria.idCategoriaEtiqueta)) || 0 }})</span>
+            </button>
+          </div>
+          <p v-if="cargandoCategorias" class="mt-2 text-xs text-cafe/50">Cargando categorías...</p>
+          <p v-else-if="errorCategorias" class="mt-2 text-xs text-rojizo">{{ errorCategorias }}</p>
+        </div>
+
+        <ul class="max-h-64 overflow-y-auto">
+        <li v-for="(e, i) in opcionesVisibles" :key="e.idEtiqueta">
           <button
             type="button"
             class="w-full text-left px-3 py-2 text-sm text-cafe hover:bg-rosa/20 flex items-center justify-between gap-2"
@@ -226,15 +346,21 @@ async function proponerEtiqueta() {
             @mousedown.prevent="agregar(e)"
             @mouseenter="indiceActivo = i"
           >
-            <span>{{ e.nombre }}</span>
-            <span class="text-xs text-cafe/40">{{ e.nombreCategoria }}</span>
+            <span class="min-w-0">
+              <span class="block">{{ e.nombre }}</span>
+              <span v-if="explorando" class="block text-xs text-cafe/60">{{ e.descripcion }}</span>
+            </span>
+            <span class="shrink-0 text-xs text-cafe/50">
+              {{ e.nombreCategoria }}<template v-if="e.estado === 'PENDIENTE'"> · pendiente</template>
+            </span>
           </button>
         </li>
-        <li v-if="busqueda.trim() && !sugerencias.length" class="px-3 py-2 text-sm text-cafe/50">
-          Sin resultados para "{{ busqueda.trim() }}".
-        </li>
-        <li v-else-if="!cargando && !disponibles.length" class="px-3 py-2 text-sm text-cafe/50">
-          Todavía no hay etiquetas disponibles.
+        <li v-if="opcionesVisibles.length === 0" class="px-3 py-2 text-sm text-cafe/50">
+          <template v-if="busqueda.trim()">Sin resultados para "{{ busqueda.trim() }}".</template>
+          <template v-else-if="categoriaActiva">
+            No hay etiquetas disponibles en esta categoría.
+          </template>
+          <template v-else-if="!cargando">Todavía no hay etiquetas disponibles.</template>
         </li>
         <li v-if="busqueda.trim() && !lleno" class="border-t border-rosa/60">
           <button
@@ -246,7 +372,17 @@ async function proponerEtiqueta() {
             Proponer "{{ busqueda.trim() }}" como etiqueta nueva
           </button>
         </li>
-      </ul>
+        </ul>
+      </div>
+      <button
+        v-if="!desplegado && !lleno"
+        type="button"
+        class="mt-2 text-xs font-medium text-granate hover:text-coral"
+        @mousedown.prevent
+        @click="abrirExploracion"
+      >
+        Explorar todo el catálogo
+      </button>
       <p v-if="cargando" class="text-xs text-cafe/50 mt-1">Cargando etiquetas...</p>
       <p v-if="error" class="text-xs text-rojizo mt-1">{{ error }}</p>
       <p v-if="exitoPropuesta && !error" class="text-xs text-green-700 mt-1">{{ exitoPropuesta }}</p>

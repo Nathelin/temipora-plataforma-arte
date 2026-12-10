@@ -111,7 +111,7 @@ onBeforeUnmount(limpiarCambios)
       <div>
         <h3 class="text-base text-granate pt-2">Comunicaciones</h3>
         <p class="text-sm text-cafe/70">
-          Elegí si querés recibir correos con ofertas y promociones de Temipora.
+          Elegí si querés recibir correos con ofertas y promociones de Temiporã.
         </p>
 
         <div

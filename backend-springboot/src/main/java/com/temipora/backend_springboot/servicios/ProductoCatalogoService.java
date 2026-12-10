@@ -384,6 +384,25 @@ public class ProductoCatalogoService {
         return conteos;
     }
 
+    /**
+     * Convierte productos ya cargados al DTO de catálogo, respetando la moneda
+     * preferida del visor y completando las calificaciones. Lo usan listados
+     * que resuelven su propio orden y paginación, como los favoritos.
+     */
+    @Transactional(readOnly = true)
+    public List<ProductoCatalogoDTO> convertirParaCatalogo(
+            List<Producto> productos, Long viewerId) {
+        if (productos == null || productos.isEmpty()) {
+            return List.of();
+        }
+        Moneda moneda = monedaPreferidaDe(viewerId);
+        List<ProductoCatalogoDTO> dtos = productos.stream()
+            .map(producto -> aDTO(producto, moneda, viewerId))
+            .toList();
+        aplicarCalificaciones(dtos);
+        return dtos;
+    }
+
     @Transactional(readOnly = true)
     public List<ProductoCatalogoDTO> listarDeArtista(String nombreUsuario, Long viewerId) {
         Usuario artista = usuarioRepository.findByNombreUsuario(nombreUsuario)

@@ -175,7 +175,7 @@ const monedaSeleccionada = computed(
 )
 
 const tituloPagina = computed(() => (esEdicion.value ? 'Editar servicio' : 'Crear servicio'))
-const subtituloPagina = computed(() => 'Completá los datos de tu servicio paso a paso.')
+const subtituloPagina = computed(() => 'Completá los datos de tu servicio.')
 
 const tipoSeleccionado = computed(() => tipos.value.find((t) => String(t.idTipoServicio) === form.value.idTipoServicio) || null)
 const nombreTipo = computed(() => tipoSeleccionado.value?.nombre || '')
@@ -960,7 +960,7 @@ onBeforeUnmount(() => {
                   <label class="block text-sm text-cafe">Precio base <span class="text-rojizo">*</span></label>
                   <BurbujaInfo etiqueta="Cómo se calcula tu neto">
                     El precio que fijás es el precio del servicio. De ahí se
-                    descuentan la comisión Temipora y el arancel de MercadoPago;
+                    descuentan la comisión Temiporã y el arancel de MercadoPago;
                     lo que queda es tu neto.
                   </BurbujaInfo>
                 </div>

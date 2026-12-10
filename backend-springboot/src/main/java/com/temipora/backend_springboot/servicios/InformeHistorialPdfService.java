@@ -18,7 +18,7 @@ public class InformeHistorialPdfService {
 
     private static final String TIPO = "Historial de pedidos y compras";
     private static final String PIE =
-        "Documento personal generado automáticamente por Temipora · "
+        "Documento personal generado automáticamente por Temiporã · "
             + "Conservá esta constancia como comprobante de tu actividad";
 
     public byte[] generar(HistorialClienteDTO informe, EmisorPdf emisor) {

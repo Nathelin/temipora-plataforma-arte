@@ -523,7 +523,7 @@ watch(
         <h2 class="font-display text-lg font-bold text-granate">Entrega</h2>
         <template v-if="esEntregaFisica">
           <p class="mt-2 text-sm font-semibold text-granate">
-            Temipora no gestiona envíos.
+            Temiporã no gestiona envíos.
           </p>
           <p class="mt-1 text-sm leading-relaxed text-cafe/75">
             El envío y la entrega de esta pieza tradicional se coordinan
@@ -657,7 +657,7 @@ watch(
             v-if="esEntregaFisica"
             class="mt-3 rounded-xl border border-coral/20 bg-rosa/20 px-3 py-2 text-xs leading-relaxed text-granate"
           >
-            <p class="font-semibold">Temipora no gestiona envíos.</p>
+            <p class="font-semibold">Temiporã no gestiona envíos.</p>
             <p class="mt-1">
               La entrega se coordina directamente entre artista y comprador.
             </p>

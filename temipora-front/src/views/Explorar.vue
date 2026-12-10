@@ -19,6 +19,7 @@ const MAX_CHIPS = 6
 const servicios = ref([])
 const productos = ref([])
 const tiposProducto = ref([])
+const tiposServicio = ref([])
 const personalizado = ref(false)
 const cargando = ref(true)
 const error = ref('')
@@ -43,7 +44,22 @@ const productosGrilla = computed(() => (
   tieneHero.value ? productos.value.slice(1) : productos.value
 ))
 
-const chips = computed(() => tiposProducto.value.slice(0, MAX_CHIPS))
+const chipsProducto = computed(() => {
+  const claveNombre = (tipo) => tipo.nombre?.trim().toLocaleLowerCase('es') || ''
+  const tipoPrintDigital = tiposProducto.value.find(
+    (tipo) => claveNombre(tipo) === 'print digital',
+  )
+  const tiposSinIconos = tiposProducto.value.filter(
+    (tipo) => claveNombre(tipo) !== 'íconos de pc/móvil',
+  )
+
+  if (!tipoPrintDigital) return tiposSinIconos.slice(0, MAX_CHIPS)
+  return [
+    ...tiposSinIconos.filter((tipo) => tipo !== tipoPrintDigital).slice(0, MAX_CHIPS - 1),
+    tipoPrintDigital,
+  ]
+})
+const chipsServicio = computed(() => tiposServicio.value.slice(0, MAX_CHIPS))
 
 // Carrusel de servicios: una sola fila con flechas en desktop.
 // En mobile el scroll es táctil y las flechas se ocultan.
@@ -124,18 +140,25 @@ function irAProducto(id) {
   router.push({ name: 'producto-publico', params: { id } })
 }
 
-function irAServicios() {
-  router.push({ name: 'servicios' })
-}
-
 function irAProductos() {
   router.push({ name: 'productos' })
 }
 
-function filtrarPorTipo(tipo) {
+function irAServicios() {
+  router.push({ name: 'servicios' })
+}
+
+function filtrarPorTipoProducto(tipo) {
   router.push({
     name: 'productos',
-    query: { idTipoProducto: String(tipo.idTipoProducto) },
+    query: { idsTiposProducto: String(tipo.idTipoProducto) },
+  })
+}
+
+function filtrarPorTipoServicio(tipo) {
+  router.push({
+    name: 'servicios',
+    query: { idsTiposServicio: String(tipo.idTipoServicio) },
   })
 }
 
@@ -148,8 +171,9 @@ async function cargar() {
     }),
     cargarCatalogoProductos({ orden: 'RELEVANCIA', pagina: 0, tamanio: LIMITE_PRODUCTOS }),
     api.get('/tipos-producto'),
+    api.get('/tipos-servicio'),
   ]
-  const [serviciosRes, productosRes, tiposRes] =
+  const [serviciosRes, productosRes, tiposProductoRes, tiposServicioRes] =
     await Promise.allSettled(pedidos)
 
   if (serviciosRes.status === 'fulfilled') {
@@ -167,8 +191,11 @@ async function cargar() {
     productos.value = []
   }
 
-  tiposProducto.value = tiposRes.status === 'fulfilled'
-    ? (tiposRes.value.data || [])
+  tiposProducto.value = tiposProductoRes.status === 'fulfilled'
+    ? (tiposProductoRes.value.data || [])
+    : []
+  tiposServicio.value = tiposServicioRes.status === 'fulfilled'
+    ? (tiposServicioRes.value.data || [])
     : []
 
   if (serviciosRes.status === 'rejected' && productosRes.status === 'rejected') {
@@ -250,12 +277,6 @@ watch(serviciosGrilla, async () => {
           lo que guardaste y visitaste.
         </p>
       </div>
-      <router-link
-        to="/servicios"
-        class="hidden rounded-full border border-rosa px-4 py-2 text-sm font-semibold text-granate transition hover:bg-rosa/20 sm:inline-flex"
-      >
-        Buscar un servicio
-      </router-link>
     </header>
 
     <!-- El esqueleto ocupa el alto de la pantalla para que el footer no quede
@@ -413,40 +434,8 @@ watch(serviciosGrilla, async () => {
         </div>
       </section>
 
-      <!-- Chips: acceso rápido al catálogo de productos por tipo -->
-      <div
-        v-if="chips.length"
-        class="mt-8 flex flex-wrap items-center gap-2"
-        role="group"
-        aria-label="Explorar por tipo de producto"
-      >
-        <button
-          type="button"
-          class="inline-flex min-h-10 items-center rounded-full bg-acento px-4 text-sm font-bold text-acento-contraste transition hover:opacity-90"
-          @click="irAProductos"
-        >
-          Todo
-        </button>
-        <button
-          v-for="tipo in chips"
-          :key="tipo.idTipoProducto"
-          type="button"
-          class="inline-flex min-h-10 items-center rounded-full border border-borde/70 bg-superficie px-4 text-sm text-texto transition hover:border-acento/40 hover:bg-superficie-alt"
-          @click="filtrarPorTipo(tipo)"
-        >
-          {{ tipo.nombre }}
-        </button>
-        <button
-          type="button"
-          class="ml-auto hidden min-h-10 items-center rounded-full border border-dashed border-borde px-4 text-sm font-semibold text-acento transition hover:bg-superficie-alt sm:inline-flex"
-          @click="irAServicios"
-        >
-          Ver servicios →
-        </button>
-      </div>
-
       <!-- Servicios -->
-      <section v-if="serviciosGrilla.length" class="mt-12" aria-labelledby="titulo-servicios">
+      <section v-if="serviciosGrilla.length || chipsServicio.length" class="mt-12" aria-labelledby="titulo-servicios">
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="titulo-servicios" class="font-display text-2xl font-extrabold tracking-tight text-granate">
@@ -456,9 +445,40 @@ watch(serviciosGrilla, async () => {
               Encargá una pieza hecha a tu medida.
             </p>
           </div>
+          <router-link
+            to="/servicios"
+            class="text-sm font-bold text-acento underline decoration-acento/40 underline-offset-4 transition hover:text-acento-hover"
+          >
+            Ver todos los servicios →
+          </router-link>
         </div>
 
-        <div class="relative mt-5">
+        <div v-if="chipsServicio.length" class="mt-5">
+          <div
+            class="flex flex-wrap justify-start gap-2"
+            role="group"
+            aria-label="Filtrar por tipo de servicio"
+          >
+            <button
+              type="button"
+              class="inline-flex min-h-11 items-center rounded-full bg-acento px-4 py-2 text-sm font-bold text-acento-contraste transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento/60 focus-visible:ring-offset-2"
+              @click="irAServicios"
+            >
+              Todos
+            </button>
+            <button
+              v-for="tipo in chipsServicio"
+              :key="tipo.idTipoServicio"
+              type="button"
+              class="inline-flex min-h-11 items-center rounded-full border border-borde/70 bg-superficie px-4 py-2 text-sm text-texto transition hover:border-acento/50 hover:bg-superficie-alt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento/60"
+              @click="filtrarPorTipoServicio(tipo)"
+            >
+              {{ tipo.nombre }}
+            </button>
+          </div>
+        </div>
+
+        <div v-if="serviciosGrilla.length" class="relative mt-5">
           <button
             v-if="puedeIzquierda"
             type="button"
@@ -568,24 +588,6 @@ watch(serviciosGrilla, async () => {
                 </div>
               </div>
             </article>
-
-            <router-link
-              to="/servicios"
-              role="listitem"
-              class="flex w-[200px] shrink-0 snap-start flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-borde bg-superficie/60 p-6 text-center transition hover:border-acento/50 hover:bg-superficie-alt sm:w-[220px]"
-            >
-              <span class="flex h-11 w-11 items-center justify-center rounded-full bg-rosa/30 text-acento">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </span>
-              <span class="font-display text-base font-bold text-granate">
-                Ver todos los servicios
-              </span>
-              <span class="text-xs text-cafe/60">
-                Filtrá por estilo, presupuesto y cupos.
-              </span>
-            </router-link>
           </div>
 
           <button
@@ -603,7 +605,7 @@ watch(serviciosGrilla, async () => {
       </section>
 
       <!-- Productos -->
-      <section v-if="productosGrilla.length" class="mt-14" aria-labelledby="titulo-productos">
+      <section v-if="productosGrilla.length || chipsProducto.length" class="mt-14" aria-labelledby="titulo-productos">
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="titulo-productos" class="font-display text-2xl font-extrabold tracking-tight text-granate">
@@ -621,7 +623,32 @@ watch(serviciosGrilla, async () => {
           </router-link>
         </div>
 
-        <div class="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
+        <div v-if="chipsProducto.length" class="mt-5">
+          <div
+            class="flex flex-wrap justify-start gap-2"
+            role="group"
+            aria-label="Filtrar por categoría de producto"
+          >
+            <button
+              type="button"
+              class="inline-flex min-h-11 items-center rounded-full bg-acento px-4 py-2 text-sm font-bold text-acento-contraste transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento/60 focus-visible:ring-offset-2"
+              @click="irAProductos"
+            >
+              Todo
+            </button>
+            <button
+              v-for="tipo in chipsProducto"
+              :key="tipo.idTipoProducto"
+              type="button"
+              class="inline-flex min-h-11 items-center rounded-full border border-borde/70 bg-superficie px-4 py-2 text-sm text-texto transition hover:border-acento/50 hover:bg-superficie-alt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento/60"
+              @click="filtrarPorTipoProducto(tipo)"
+            >
+              {{ tipo.nombre }}
+            </button>
+          </div>
+        </div>
+
+        <div v-if="productosGrilla.length" class="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
           <article
             v-for="producto in productosGrilla"
             :key="producto.idProducto"
@@ -709,40 +736,6 @@ watch(serviciosGrilla, async () => {
         </div>
       </section>
 
-      <!-- Cierre: ir a los catálogos con filtros completos -->
-      <section class="mt-14 grid gap-4 lg:grid-cols-2" aria-label="Explorar catálogos">
-        <article class="flex flex-col items-start gap-3 rounded-2xl border border-borde/60 bg-superficie p-7">
-          <h2 class="font-display text-xl font-extrabold text-granate">¿Buscás algo específico?</h2>
-          <p class="text-sm leading-relaxed text-cafe/70">
-            En <span class="font-semibold text-granate">Servicios</span>,
-             encontrá miles de propuestas con distintos e increíbles estilos.
-          </p>
-          <button
-            type="button"
-            class="mt-1 inline-flex items-center gap-2 rounded-full bg-coral px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-rojizo"
-            @click="irAServicios"
-          >
-            Explorar servicios
-            <span aria-hidden="true">→</span>
-          </button>
-        </article>
-
-        <article class="flex flex-col items-start gap-3 rounded-2xl border border-borde/60 bg-superficie p-7">
-          <h2 class="font-display text-xl font-extrabold text-granate">Recursos al instante</h2>
-          <p class="text-sm leading-relaxed text-cafe/70">
-            En <span class="font-semibold text-granate">Productos</span>,
-            descubrí hermosas piezas prefabricadas.
-          </p>
-          <button
-            type="button"
-            class="mt-1 inline-flex items-center gap-2 rounded-full border border-rosa px-5 py-2.5 text-sm font-bold text-granate transition hover:bg-rosa/20"
-            @click="irAProductos"
-          >
-            Explorar productos
-            <span aria-hidden="true">→</span>
-          </button>
-        </article>
-      </section>
     </template>
   </div>
 </template>

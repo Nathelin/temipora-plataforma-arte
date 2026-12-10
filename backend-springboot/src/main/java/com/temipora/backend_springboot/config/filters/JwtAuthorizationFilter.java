@@ -79,6 +79,11 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                         if (userDetailsService instanceof AccesoUsuarioService acceso) {
                             userDetails = acceso.loadUserForSession(nombreUsuario);
                             restriccion = acceso.restriccionVigente(nombreUsuario);
+                            if (!acceso.sesionVigente(
+                                    nombreUsuario,
+                                    jwtUtils.obtenerEmisionToken(token))) {
+                                userDetails = null;
+                            }
                         } else {
                             userDetails = userDetailsService.loadUserByUsername(nombreUsuario);
                         }

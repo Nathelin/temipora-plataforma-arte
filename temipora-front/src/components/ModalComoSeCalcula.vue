@@ -111,7 +111,7 @@ onBeforeUnmount(() => {
             class="flex items-center justify-between gap-3"
           >
             <dt class="text-cafe/80">
-              Comisión Temipora<span v-if="comisionPorcentaje != null">
+              Comisión Temiporã<span v-if="comisionPorcentaje != null">
                 ({{ porcentaje(comisionPorcentaje) }}%)</span>
             </dt>
             <dd class="text-cafe">− {{ formatear(comisionMonto) }}</dd>
@@ -157,7 +157,7 @@ onBeforeUnmount(() => {
               el precio que publicás.
             </li>
             <li>
-              <strong class="text-cafe">Comisión Temipora</strong>:
+              <strong class="text-cafe">Comisión Temiporã</strong>:
               el porcentaje que retiene la plataforma.
             </li>
             <li>
@@ -166,7 +166,7 @@ onBeforeUnmount(() => {
             </li>
             <li>
               <strong class="text-cafe">Recibís</strong>:
-              el precio menos la comisión Temipora y el arancel de MercadoPago.
+              el precio menos la comisión Temiporã y el arancel de MercadoPago.
             </li>
           </template>
           <template v-else>
@@ -175,12 +175,12 @@ onBeforeUnmount(() => {
               el precio del pedido menos el descuento.
             </li>
             <li>
-              <strong class="text-cafe">Comisión Temipora</strong>:
+              <strong class="text-cafe">Comisión Temiporã</strong>:
               el porcentaje que retiene la plataforma.
             </li>
             <li>
               <strong class="text-cafe">Tu neto</strong>:
-              lo que queda después de la comisión Temipora.
+              lo que queda después de la comisión Temiporã.
             </li>
             <li>
               <strong class="text-cafe">Arancel MercadoPago</strong>:
@@ -208,10 +208,10 @@ onBeforeUnmount(() => {
         <p class="mt-1">
           <template v-if="clientePaga != null">
             El cliente paga {{ formatear(clientePaga) }}
-            (descuento financiado por Temipora).
+            (descuento financiado por Temiporã).
           </template>
           <template v-else>
-            El descuento lo financia Temipora.
+            El descuento lo financia Temiporã.
           </template>
           No reduce tu neto.
         </p>

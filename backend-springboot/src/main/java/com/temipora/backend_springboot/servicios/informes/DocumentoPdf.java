@@ -78,8 +78,8 @@ public final class DocumentoPdf {
                 tipo, referencia, pie, detallePie,
                 emisor == null ? null : emisor.descripcion()));
             documento.addTitle(tipo);
-            documento.addAuthor("Temipora");
-            documento.addCreator("Temipora");
+            documento.addAuthor("Temiporã");
+            documento.addCreator("Temiporã");
             documento.addSubject(referencia == null || referencia.isBlank()
                 ? tipo : tipo + " · " + referencia);
             documento.open();

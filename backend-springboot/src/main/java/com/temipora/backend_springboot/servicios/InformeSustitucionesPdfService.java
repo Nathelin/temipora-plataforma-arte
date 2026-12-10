@@ -22,7 +22,7 @@ public class InformeSustitucionesPdfService {
     private static final String TIPO = "Historial de sustituciones";
     private static final String PIE =
         "Documento interno de administración · generado automáticamente por "
-            + "Temipora";
+            + "Temiporã";
     private static final String VISITANTE = "Visitante";
 
     public byte[] generar(

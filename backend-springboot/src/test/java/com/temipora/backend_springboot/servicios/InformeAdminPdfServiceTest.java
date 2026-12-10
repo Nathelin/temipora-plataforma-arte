@@ -35,7 +35,7 @@ class InformeAdminPdfServiceTest {
         lector.close();
 
         assertThat(texto(pdf))
-            .contains("Temipora")
+            .contains("Temiporã")
             .contains("Informe de ventas y comisiones")
             .contains("Ventas y comisiones")
             .contains("ADM-20261101-20261130")

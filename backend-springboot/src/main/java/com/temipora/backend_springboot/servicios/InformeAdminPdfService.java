@@ -23,7 +23,7 @@ public class InformeAdminPdfService {
     private static final String TIPO = "Informe de ventas y comisiones";
     private static final String PIE =
         "Documento interno de administración · generado automáticamente por "
-            + "Temipora";
+            + "Temiporã";
 
     public byte[] generar(InformeAdminDTO informe, EmisorPdf emisor) {
         String desde = FormatoPdf.fecha(informe.periodo().desde());
@@ -68,7 +68,7 @@ public class InformeAdminPdfService {
                 "La plataforma cobró",
                 tasaComision(totales) + " de las ventas", true));
         documento.resumen(
-            new String[] { "Ingresó por ventas", "Comisión Temipora",
+            new String[] { "Ingresó por ventas", "Comisión Temiporã",
                 "Neto para los artistas", "Costo de MercadoPago",
                 "Pagado a los artistas" },
             new String[] { FormatoPdf.monto(totales.volumen()),

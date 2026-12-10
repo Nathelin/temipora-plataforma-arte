@@ -91,8 +91,8 @@ onMounted(cargar)
     <AdminPageHeader
       class="mb-6"
       eyebrow="Comercio"
-      titulo="Comisión Temipora"
-      descripcion="Porcentaje que Temipora descuenta a cada venta."
+      titulo="Comisión Temiporã"
+      descripcion="Porcentaje que Temiporã descuenta a cada venta."
     />
 
     <p v-if="cargando" class="py-10 text-center text-cafe/60">Cargando...</p>

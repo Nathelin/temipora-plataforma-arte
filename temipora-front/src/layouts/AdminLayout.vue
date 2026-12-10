@@ -311,7 +311,7 @@ async function cerrarSesion() {
           <router-link
             to="/"
             class="group inline-flex items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral/60 focus-visible:ring-offset-4 focus-visible:ring-offset-blanco"
-            aria-label="Temipora, ir a la plataforma"
+            aria-label="Temiporã, ir a la plataforma"
           >
             <BrandLogo />
           </router-link>

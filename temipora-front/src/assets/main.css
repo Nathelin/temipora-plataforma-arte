@@ -4,3 +4,65 @@
   width: 100%;
   min-height: 100vh;
 }
+
+.auth-background-viewport {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.auth-background-static {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+}
+
+.auth-background-track {
+  display: none;
+}
+
+.auth-background-tile {
+  display: block;
+  width: 100%;
+  height: auto;
+  flex: none;
+}
+
+@keyframes auth-background-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, -33.333333%, 0);
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .auth-background-static {
+    display: none;
+  }
+
+  .auth-background-track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    animation: auth-background-scroll 80s linear infinite;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .auth-logo-hover {
+    transition: transform 180ms ease-out;
+  }
+
+  .auth-logo-hover:hover {
+    transform: scale(1.015);
+  }
+}

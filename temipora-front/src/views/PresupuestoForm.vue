@@ -1282,7 +1282,7 @@ onMounted(cargar)
               <template v-if="comisionMonto !== null">
                 <div class="flex items-start justify-between gap-4 border-t border-coral/15 pt-3">
                   <dt class="text-cafe/55">
-                    Comisión Temipora ({{ formatearMonto(comisionPorcentaje) }}%)
+                    Comisión Temiporã ({{ formatearMonto(comisionPorcentaje) }}%)
                   </dt>
                   <dd class="text-right font-medium text-cafe">− {{ formatear(comisionMonto) }}</dd>
                 </div>
@@ -1308,7 +1308,7 @@ onMounted(cargar)
                   <dd class="text-right text-xl font-bold text-granate">{{ formatear(netoArtista) }}</dd>
                 </div>
                 <p class="text-xs leading-relaxed text-cafe/50">
-                  El cliente paga el precio del presupuesto. La comisión Temipora y el
+                  El cliente paga el precio del presupuesto. La comisión Temiporã y el
                   arancel de MercadoPago se descuentan de tu parte.
                 </p>
                 <div class="pt-1">

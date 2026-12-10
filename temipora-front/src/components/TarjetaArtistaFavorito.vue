@@ -13,7 +13,7 @@ function nombreArtista(artista) {
 function lineaArtista(artista) {
   const partes = [artista.tipoArtePrincipal, artista.medioPrincipal].filter(Boolean)
   if (partes.length) return partes.join(' · ')
-  return 'Artista de Temipora'
+  return 'Artista de Temiporã'
 }
 
 function etiquetaDestacada(artista) {

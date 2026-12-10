@@ -94,6 +94,14 @@ public class AccesoEnlaceService {
             ? token.getProposito().name()
             : null;
 
+        // Los enlaces de recuperación de contraseña nunca inician sesión.
+        if (token.getProposito() == PropositoToken.RECUPERACION_CONTRASENIA) {
+            auditarFallo(nombreUsuario, proposito,
+                "Token de recuperación de contraseña");
+            throw new AccesoEnlaceInvalidoException(
+                "Este enlace no sirve para iniciar sesión.");
+        }
+
         if (token.getUsadoEn() != null) {
             auditarFallo(nombreUsuario, proposito, "Enlace ya usado");
             throw new AccesoEnlaceInvalidoException(

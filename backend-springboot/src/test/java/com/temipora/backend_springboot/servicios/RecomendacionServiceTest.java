@@ -28,6 +28,7 @@ import com.temipora.backend_springboot.modelo.CategoriaEtiqueta;
 import com.temipora.backend_springboot.modelo.ConfiguracionRecomendacion;
 import com.temipora.backend_springboot.modelo.Etiqueta;
 import com.temipora.backend_springboot.modelo.Moneda;
+import com.temipora.backend_springboot.modelo.PromedioReseniasDTO;
 import com.temipora.backend_springboot.modelo.Servicio;
 import com.temipora.backend_springboot.modelo.ServicioEtiqueta;
 import com.temipora.backend_springboot.modelo.ServicioEtiquetaId;
@@ -131,6 +132,57 @@ class RecomendacionServiceTest {
         assertThat(resultado.items()).hasSize(2);
         assertThat(resultado.items().get(0).servicio().getIdServicio()).isEqualTo(1L);
         assertThat(resultado.items().get(0).motivo()).isEqualTo("Artista que seguís");
+    }
+
+    @Test
+    void rankear_favoritoConBuenasReseniasYEtiquetas_incluyeRazonesDestacadas() {
+        Etiqueta etiqueta = Etiqueta.builder()
+            .idEtiqueta(5L)
+            .nombre("Anime")
+            .categoria(CategoriaEtiqueta.builder()
+                .idCategoriaEtiqueta(1L)
+                .nombre("Estilo")
+                .build())
+            .build();
+        when(recomendacionRepository.artistasFavoritos(1L)).thenReturn(List.of(10L));
+        when(recomendacionRepository.etiquetasFavoritas(1L)).thenReturn(List.of(5L));
+        when(reseniaPublicaService.promediosPorServicios(anyCollection()))
+            .thenReturn(Map.of(1L, PromedioReseniasDTO.builder()
+                .promedio(new BigDecimal("4.8"))
+                .cantidad(12)
+                .build()));
+
+        Servicio favorito = servicio(1L, "Acuarela", 10L, "100");
+        favorito.setEtiquetas(etiquetas(etiqueta));
+
+        RecomendacionService.ResultadoRanking resultado =
+            recomendacionService.rankear(List.of(favorito), 1L, ars);
+
+        assertThat(resultado.items()).hasSize(1);
+        RecomendacionService.ServicioPuntuado item = resultado.items().get(0);
+        assertThat(item.motivo()).isEqualTo("Artista que seguís");
+        assertThat(item.razones()).containsExactly(
+            "Artista que seguís",
+            "Buenas reseñas: 4.8",
+            "Estilo: Anime");
+    }
+
+    @Test
+    void rankearPorCalidad_destacaLasBuenasResenias() {
+        when(reseniaPublicaService.promediosPorServicios(anyCollection()))
+            .thenReturn(Map.of(1L, PromedioReseniasDTO.builder()
+                .promedio(new BigDecimal("4.5"))
+                .cantidad(8)
+                .build()));
+
+        List<RecomendacionService.ServicioPuntuado> resultado =
+            recomendacionService.rankearPorCalidad(
+                List.of(servicio(1L, "Acuarela", 10L, "100")), ars);
+
+        assertThat(resultado).hasSize(1);
+        assertThat(resultado.get(0).razones())
+            .contains("Buenas reseñas: 4.5", "Propuesta para retomar");
+        assertThat(resultado.get(0).motivo()).isEqualTo("Buenas reseñas: 4.5");
     }
 
     @Test
